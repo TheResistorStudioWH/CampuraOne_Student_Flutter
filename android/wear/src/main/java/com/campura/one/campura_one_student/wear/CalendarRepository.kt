@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -22,7 +23,41 @@ internal fun interface ApiTransport {
     suspend fun send(path: String, method: String, fields: Map<String, String>, token: String?): ApiResponse
 }
 
-internal class NetworkTransport(private val baseUrl: String = "https://campura.one") : ApiTransport {
+internal object SchoolOrigin {
+    fun normalize(value: String): String? {
+        val origin = value.trim()
+        if (origin.isEmpty() || origin != value || origin.any { it.isWhitespace() || it.isISOControl() }) return null
+        if (!origin.startsWith("https://", ignoreCase = true)) return null
+        val uri = runCatching { URI(origin) }.getOrNull() ?: return null
+        val host = uri.host?.lowercase()?.takeIf { it.isNotEmpty() } ?: return null
+        if (uri.scheme?.lowercase() != "https" || uri.userInfo != null || uri.rawQuery != null ||
+            uri.rawFragment != null || (uri.rawPath.isNotEmpty() && uri.rawPath != "/")) return null
+        val authority = origin.substringAfter("://").substringBefore('/')
+        if (authority.endsWith(':')) return null
+        val port = uri.port
+        if (port != -1 && port !in 1..65535) return null
+        val portText = if (port == -1 || port == 443) "" else ":$port"
+        return "https://$host$portText"
+    }
+}
+
+internal data class WatchConfiguration(
+    val apiBaseUrl: String,
+    val account: String,
+    val password: String,
+) {
+    companion object {
+        fun fromBuildConfig(): WatchConfiguration? {
+            val apiBaseUrl = SchoolOrigin.normalize(BuildConfig.CAMPURA_API_BASE_URL) ?: return null
+            val account = BuildConfig.WATCH_ACCOUNT.trim()
+            val password = BuildConfig.WATCH_PASSWORD
+            if (account.isEmpty() || password.isBlank()) return null
+            return WatchConfiguration(apiBaseUrl, account, password)
+        }
+    }
+}
+
+internal class NetworkTransport(private val baseUrl: String) : ApiTransport {
     override suspend fun send(path: String, method: String, fields: Map<String, String>, token: String?): ApiResponse =
         withContext(Dispatchers.IO) {
             val query = fields.entries.joinToString("&") {
@@ -132,14 +167,20 @@ internal sealed class CalendarFailure(message: String) : Exception(message) {
     data object Authentication : CalendarFailure("暂时无法获取账户信息，请重试")
     data object Unavailable : CalendarFailure("暂时无法获取安排，请稍后重试")
     data object InvalidData : CalendarFailure("无法读取返回的日程，请重试")
+    data object Configuration : CalendarFailure("手表尚未配置学校服务器和专用账号，请联系学校信息中心。")
 }
 
 internal data class CachedCalendar(val content: String, val fetchedAt: Instant)
 
-internal class CalendarCache(private val directory: File, private val account: String) {
+internal class CalendarCache(
+    private val directory: File,
+    private val account: String,
+    private val apiBaseUrl: String,
+) {
     fun read(kind: CalendarKind): CachedCalendar? = runCatching {
         val json = JSONObject(File(directory, "${kind.name.lowercase()}.json").readText())
-        if (json.optInt("schema") != 1 || json.optString("account") != account || json.optString("kind") != kind.name) return null
+        if (json.optInt("schema") != 2 || json.optString("account") != account ||
+            json.optString("apiBaseUrl") != apiBaseUrl || json.optString("kind") != kind.name) return null
         val content = json.getString("content")
         IcsCalendar.parse(content, kind)
         CachedCalendar(content, Instant.parse(json.getString("fetchedAt")))
@@ -149,7 +190,7 @@ internal class CalendarCache(private val directory: File, private val account: S
         directory.mkdirs()
         val file = File(directory, "${kind.name.lowercase()}.json")
         val temporary = File(directory, "${kind.name.lowercase()}.tmp")
-        temporary.writeText(JSONObject().put("schema", 1).put("account", account)
+        temporary.writeText(JSONObject().put("schema", 2).put("account", account).put("apiBaseUrl", apiBaseUrl)
             .put("kind", kind.name).put("content", content).put("fetchedAt", fetchedAt.toString()).toString())
         if (!temporary.renameTo(file)) {
             file.writeText(temporary.readText())
@@ -165,9 +206,17 @@ internal data class CalendarState(
     val updatedAt: Instant? = null,
 )
 
-internal class CalendarStore(context: Context) {
-    private val api = CalendarApi(NetworkTransport(), BuildConfig.WATCH_ACCOUNT, BuildConfig.WATCH_PASSWORD)
-    private val cache = CalendarCache(File(context.filesDir, "calendars"), BuildConfig.WATCH_ACCOUNT)
+internal class CalendarStore(context: Context, configuration: WatchConfiguration) {
+    private val api = CalendarApi(
+        NetworkTransport(configuration.apiBaseUrl),
+        configuration.account,
+        configuration.password,
+    )
+    private val cache = CalendarCache(
+        File(context.filesDir, "calendars"),
+        configuration.account,
+        configuration.apiBaseUrl,
+    )
     var courses by androidx.compose.runtime.mutableStateOf(CalendarState())
         private set
     var school by androidx.compose.runtime.mutableStateOf(CalendarState())

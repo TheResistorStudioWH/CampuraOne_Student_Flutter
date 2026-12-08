@@ -88,22 +88,39 @@ class WatchActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ViewState.restore(applicationContext)
-        val store = CalendarStore(applicationContext)
+        val configuration = WatchConfiguration.fromBuildConfig()
+        val store = configuration?.let { CalendarStore(applicationContext, it) }
         setContent {
-            val scope = rememberCoroutineScope()
-            val lifecycle = LocalLifecycleOwner.current
-            LaunchedEffect(store) { store.start() }
-            DisposableEffect(lifecycle, store) {
-                val observer = LifecycleEventObserver { _, event ->
-                    if (event == Lifecycle.Event.ON_RESUME) scope.launch { store.refreshIfNeeded() }
-                }
-                lifecycle.lifecycle.addObserver(observer)
-                onDispose { lifecycle.lifecycle.removeObserver(observer) }
-            }
             MaterialTheme(colorScheme = dynamicColorScheme(LocalContext.current) ?: ColorScheme()) {
-                WatchRoot(store)
+                if (store == null) {
+                    WatchConfigurationError()
+                } else {
+                    val scope = rememberCoroutineScope()
+                    val lifecycle = LocalLifecycleOwner.current
+                    LaunchedEffect(store) { store.start() }
+                    DisposableEffect(lifecycle, store) {
+                        val observer = LifecycleEventObserver { _, event ->
+                            if (event == Lifecycle.Event.ON_RESUME) scope.launch { store.refreshIfNeeded() }
+                        }
+                        lifecycle.lifecycle.addObserver(observer)
+                        onDispose { lifecycle.lifecycle.removeObserver(observer) }
+                    }
+                    WatchRoot(store)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun WatchConfigurationError() = SimpleList {
+    item {
+        Text("学校服务器尚未配置", style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    }
+    item {
+        Text("请在构建配置中设置学校 HTTPS 根地址和手表专用账号。",
+            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     }
 }
 

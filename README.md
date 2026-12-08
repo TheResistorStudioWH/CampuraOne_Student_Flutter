@@ -13,13 +13,14 @@ JAVA_HOME=/path/to/jdk17 ./gradlew :wear:testDebugUnitTest :wear:assembleDebug
 本机账户配置放在被 Git 忽略的 `android/wear.local.properties`：
 
 ```properties
+wear.apiBaseUrl=https://school.example.edu
 wear.userName=（本机账户名）
 wear.password=（本机密码）
 ```
 
-也可通过 `CAMPURA_WEAR_USER` 和 `CAMPURA_WEAR_PASSWORD` 环境变量构建。缺少配置时，手表显示可重试的认证错误。构建值会进入 APK，不能用于正式发布；不要把该文件、构建产物或凭据写入仓库。手表 debug APK 位于 `build/wear/outputs/apk/debug/wear-debug.apk`。
+也可通过 `CAMPURA_API_BASE_URL`、`CAMPURA_WEAR_USER` 和 `CAMPURA_WEAR_PASSWORD` 环境变量构建。地址必须是仅含 HTTPS 域名的根地址。缺少或非法配置时，手表显示配置错误，不连接共享服务器。构建值会进入 APK，不能用于公开分发；不要把该文件、构建产物或凭据写入仓库。手表 debug APK 位于 `build/wear/outputs/apk/debug/wear-debug.apk`。
 
-手机端从此目录执行 `flutter test` 和 `flutter build apk --debug`；高德 Key 仍需通过 `--dart-define=AMAP_ANDROID_KEY=...` 注入，不能提交。手机 debug APK 位于 `build/app/outputs/flutter-apk/app-debug.apk`。手机与手表 debug 包使用同一包名和 debug 签名，分别安装到不同类型设备。正式签名与发布版本号需要在发布前统一配置。
+手机端从此目录执行 `flutter test` 和 `flutter build apk --debug --dart-define=CAMPURA_API_BASE_URL=https://school.example.edu`；高德 Key 仍需通过 `--dart-define=AMAP_ANDROID_KEY=...` 注入，不能提交。缺少或非法学校地址时，手机显示配置错误且不进入演示界面。手机 debug APK 位于 `build/app/outputs/flutter-apk/app-debug.apk`。手机与手表 debug 包使用同一包名和 debug 签名，分别安装到不同类型设备。正式签名与发布版本号需要在发布前统一配置。
 
 ## 手表功能
 
@@ -32,4 +33,4 @@ wear.password=（本机密码）
 
 ## 本地验证
 
-`./gradlew :wear:testDebugUnitTest :wear:assembleDebug` 已通过 10 项手表数据、缓存和认证测试。`flutter test` 通过 17 项手机测试，`dart analyze lib test` 无提示。Wear OS 6 圆屏 384×384 模拟器已验证首页、课表和校历各显示模式、事项详情、表冠滚动、右滑返回、日期网格及 HTTPS 获取内容。真机仍需设备验收。
+2026-12-08：学校 URL 校验和跨服务器缓存隔离已加入。`flutter test` 通过 19 项手机测试，`dart analyze lib test` 无提示，手机和 Wear OS 的学校定制 debug APK 均构建成功。历史 Wear OS 6 模拟器验收仍适用，但学校定制包的真机、签名、安装和升级尚未验收。

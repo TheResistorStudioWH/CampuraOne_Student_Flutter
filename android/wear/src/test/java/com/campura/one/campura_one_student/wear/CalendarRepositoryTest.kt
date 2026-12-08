@@ -8,6 +8,24 @@ import java.time.Instant
 
 class CalendarRepositoryTest {
     private val emptyCalendar = "BEGIN:VCALENDAR\nEND:VCALENDAR"
+    private val schoolOrigin = "https://school.example.edu"
+
+    @Test fun normalizesOnlySchoolHttpsOrigins() {
+        assertEquals(schoolOrigin, SchoolOrigin.normalize("HTTPS://School.Example.EDU/"))
+        assertEquals("https://school.example.edu:8443", SchoolOrigin.normalize("https://school.example.edu:8443"))
+        assertEquals(schoolOrigin, SchoolOrigin.normalize("https://school.example.edu:443"))
+        for (value in listOf(
+            "", "   ", "http://school.example.edu", "school.example.edu",
+            "https://user:password@school.example.edu", "https://school.example.edu/api",
+            "https://school.example.edu?schoolID=1", "https://school.example.edu?",
+            "https://school.example.edu#fragment", "https://school.example.edu#",
+            "https:///api", "https://school.example.edu:", "https://school.example.edu:0",
+            "https://school.example.edu:65536", "https://school.example.edu /",
+            "https://school.example.edu\\api",
+        )) {
+            assertNull(value, SchoolOrigin.normalize(value))
+        }
+    }
 
     @Test fun authenticationScopeAndUnauthorizedRetry() = runBlocking {
         var logins = 0
@@ -42,10 +60,12 @@ class CalendarRepositoryTest {
     @Test fun cacheKeepsLastGoodCalendarAndIgnoresOtherAccounts() {
         val directory = Files.createTempDirectory("campura-watch-test").toFile()
         try {
-            val cache = CalendarCache(directory, "demo_student")
+            val cache = CalendarCache(directory, "demo_student", schoolOrigin)
             cache.write(CalendarKind.SCHOOL, emptyCalendar, Instant.parse("2026-10-28T00:00:00Z"))
             assertEquals(emptyCalendar, cache.read(CalendarKind.SCHOOL)?.content)
-            assertNull(CalendarCache(directory, "another").read(CalendarKind.SCHOOL))
+            assertNull(CalendarCache(directory, "another", schoolOrigin).read(CalendarKind.SCHOOL))
+            assertNull(CalendarCache(directory, "demo_student", "https://other-school.example.edu")
+                .read(CalendarKind.SCHOOL))
             assertNull(cache.read(CalendarKind.COURSES))
         } finally { directory.deleteRecursively() }
     }

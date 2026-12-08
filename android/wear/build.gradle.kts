@@ -25,6 +25,7 @@ android {
         targetSdk = 36
         versionCode = 1000001
         versionName = "1.0.0"
+        buildConfigField("String", "CAMPURA_API_BASE_URL", quoted(credential("wear.apiBaseUrl", "CAMPURA_API_BASE_URL")))
         buildConfigField("String", "WATCH_ACCOUNT", quoted(credential("wear.userName", "CAMPURA_WEAR_USER")))
         buildConfigField("String", "WATCH_PASSWORD", quoted(credential("wear.password", "CAMPURA_WEAR_PASSWORD")))
     }

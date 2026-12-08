@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'src/app_shell.dart';
+import 'src/school_configuration_error.dart';
+import 'src/school_connection.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,7 +41,9 @@ class CampuraApp extends StatelessWidget {
         themeMode: ThemeMode.system,
         theme: _theme(light),
         darkTheme: _theme(dark),
-        home: const _StartupGate(),
+        home: SchoolConnection.readBaseUri() == null
+            ? const SchoolConfigurationError()
+            : _StartupGate(apiBaseUri: SchoolConnection.readBaseUri()!),
       );
     },
   );
@@ -62,7 +66,9 @@ class CampuraApp extends StatelessWidget {
 }
 
 class _StartupGate extends StatefulWidget {
-  const _StartupGate();
+  const _StartupGate({required this.apiBaseUri});
+
+  final Uri apiBaseUri;
 
   @override
   State<_StartupGate> createState() => _StartupGateState();
@@ -100,7 +106,7 @@ class _StartupGateState extends State<_StartupGate> {
               child: child,
             ),
       child: ready
-          ? const AppShell(key: ValueKey('app'))
+          ? AppShell(key: const ValueKey('app'), apiBaseUri: widget.apiBaseUri)
           : Scaffold(
               key: const ValueKey('startup'),
               body: SafeArea(

@@ -1,3 +1,4 @@
+import 'package:campura_one_student/l10n/ui_strings.dart';
 import 'package:campura_one_student/src/demo_data.dart';
 import 'package:campura_one_student/src/app_shell.dart';
 import 'package:campura_one_student/src/home_page.dart';
@@ -7,7 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+  final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(
+    () => binding.platformDispatcher.localesTestValue = const [
+      Locale('zh', 'CN'),
+    ],
+  );
+  tearDown(binding.platformDispatcher.clearLocalesTestValue);
 
   test('demo search respects product and shop modes', () {
     expect(
@@ -30,10 +37,15 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: UiStrings.supportedLocales,
+        localizationsDelegates: UiStrings.localizationsDelegates,
+
         theme: ThemeData(useMaterial3: true),
         home: Scaffold(body: HomePage(onOpenProfile: () {})),
       ),
     );
+    await tester.pumpAndSettle();
     expect(find.text('Today和精选'), findsOneWidget);
     await tester.tap(find.text('日程表').first);
     await tester.pumpAndSettle();
@@ -46,7 +58,15 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const MaterialApp(home: SearchPage()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('zh', 'CN'),
+        supportedLocales: UiStrings.supportedLocales,
+        localizationsDelegates: UiStrings.localizationsDelegates,
+        home: SearchPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(SearchBar), '咖啡');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
@@ -60,9 +80,14 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: UiStrings.supportedLocales,
+        localizationsDelegates: UiStrings.localizationsDelegates,
+
         home: Scaffold(body: HomePage(onOpenProfile: () {})),
       ),
     );
+    await tester.pumpAndSettle();
     expect(
       tester
           .getSize(find.byKey(const ValueKey('important-notice-entry')))
@@ -74,7 +99,7 @@ void main() {
     expect(find.text('重要通知'), findsOneWidget);
     expect(find.text('短通知'), findsNothing);
 
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('short-notice-entry')));
     await tester.pumpAndSettle();
@@ -92,7 +117,13 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(393, 852));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(theme: ThemeData(useMaterial3: true), home: const AppShell()),
+      MaterialApp(
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: UiStrings.supportedLocales,
+        localizationsDelegates: UiStrings.localizationsDelegates,
+        theme: ThemeData(useMaterial3: true),
+        home: const AppShell(),
+      ),
     );
     await tester.pump();
 

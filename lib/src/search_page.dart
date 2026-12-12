@@ -1,3 +1,5 @@
+import '../l10n/ui_strings.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -72,22 +74,29 @@ class _SearchPageState extends State<SearchPage> {
   Widget build(BuildContext context) {
     final hits = searchDemo(query, mode);
     return Scaffold(
-      appBar: AppBar(title: const Text('校园搜索')),
+      appBar: AppBar(title: Text(UiStrings.of(context)!.campusSearch)),
       body: SafeArea(
-        child: Column(
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.only(bottom: 8),
               child: SearchBar(
                 controller: controller,
+                elevation: const WidgetStatePropertyAll(0),
+                padding: const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 16),
+                ),
                 autoFocus: true,
                 onTap: modeMenu.close,
-                hintText: '搜索促销、商品和商户',
+                hintText: UiStrings.of(context)!
+                    .searchPromotionsProductsAndMerchants,
                 leading: const Icon(Icons.search_rounded),
                 trailing: [
                   if (query.isNotEmpty)
                     IconButton(
-                      tooltip: '清除',
+                      tooltip: UiStrings.of(context)!.clear,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () {
                         controller.clear();
@@ -106,7 +115,7 @@ class _SearchPageState extends State<SearchPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: MenuAnchor(
@@ -114,7 +123,6 @@ class _SearchPageState extends State<SearchPage> {
                   menuChildren: [
                     for (final option in SearchMode.values)
                       MenuItemButton(
-                        closeOnActivate: false,
                         leadingIcon: Icon(
                           mode == option
                               ? Icons.check_rounded
@@ -135,61 +143,46 @@ class _SearchPageState extends State<SearchPage> {
                       }
                     },
                     icon: const Icon(Icons.tune_rounded),
-                    label: Text('搜索范围：${mode.title}'),
+                    label: Text(
+                      UiStrings.of(context)!
+                          .searchScope((mode.title).toString()),
+                    ),
                   ),
                 ),
               ),
             ),
-            Expanded(
-              child: query.trim().isEmpty
-                  ? _historyList()
-                  : hits.isEmpty
-                  ? const Center(child: Text('没有找到匹配的演示内容'))
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      children: [
-                        if (mode == SearchMode.smart && hits.isNotEmpty) ...[
-                          Text(
-                            '猜你想找',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          ActionChip(
-                            avatar: Icon(hits.first.icon, size: 18),
-                            label: Text(hits.first.title),
-                            onPressed: () => _openHit(hits.first),
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                        Text(
-                          submitted ? '搜索结果' : '实时建议',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 6),
-                        for (final hit in hits)
-                          Card(
-                            child: ListTile(
-                              leading: CircleAvatar(child: Icon(hit.icon)),
-                              title: Text(hit.title),
-                              subtitle: Text(hit.subtitle),
-                              trailing: const Icon(Icons.chevron_right_rounded),
-                              onTap: () {
-                                if (submitted) {
-                                  _openHit(hit);
-                                } else {
-                                  _submit(hit.title);
-                                }
-                              },
-                            ),
-                          ),
-                        const SizedBox(height: 14),
-                        Text(
-                          '本地演示搜索',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ],
-                    ),
+            if (query.trim().isEmpty)
+              ..._historyList()
+            else if (hits.isEmpty)
+              Center(child: Text(UiStrings.of(context)!.noMatchingDemoResults))
+            else ...[
+              Text(
+                submitted
+                    ? UiStrings.of(context)!.searchResults
+                    : UiStrings.of(context)!.liveSuggestions,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 10),
+              for (final hit in hits)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: CircleAvatar(child: Icon(hit.icon)),
+                    title: Text(hit.title),
+                    subtitle: Text(hit.subtitle),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      if (!submitted) _submit(query);
+                      _openHit(hit);
+                    },
+                  ),
+                ),
+            ],
+            const SizedBox(height: 14),
+            Text(
+              UiStrings.of(context)!.demoSearch,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelSmall,
             ),
           ],
         ),
@@ -197,44 +190,45 @@ class _SearchPageState extends State<SearchPage> {
     );
   }
 
-  Widget _historyList() {
+  List<Widget> _historyList() {
     if (history.isEmpty) {
-      return const Center(child: Text('输入关键词，查找校园商户与商品'));
+      return [Center(child: Text(uiStrings.enterAKeywordToFindCampus))];
     }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
-        Row(
-          children: [
-            Text('最近搜索', style: Theme.of(context).textTheme.titleMedium),
-            const Spacer(),
-            TextButton(
-              onPressed: () async {
-                final prefs = await SharedPreferences.getInstance();
-                await prefs.remove(_historyKey);
-                if (mounted) setState(() => history = []);
-              },
-              child: const Text('清除'),
-            ),
-          ],
-        ),
-        for (final item in history)
-          ListTile(
-            leading: const Icon(Icons.history_rounded),
-            title: Text(item),
-            onTap: () => _submit(item),
-            trailing: IconButton(
-              tooltip: '删除搜索记录',
-              icon: const Icon(Icons.close_rounded, size: 18),
-              onPressed: () async {
-                setState(() => history.remove(item));
-                final prefs = await SharedPreferences.getInstance();
-                await prefs.setString(_historyKey, jsonEncode(history));
-              },
+    return [
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              uiStrings.recentSearches,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-      ],
-    );
+          TextButton(
+            onPressed: () async {
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.remove(_historyKey);
+              if (mounted) setState(() => history = []);
+            },
+            child: Text(uiStrings.clear),
+          ),
+        ],
+      ),
+      for (final item in history)
+        ListTile(
+          leading: const Icon(Icons.history_rounded),
+          title: Text(item),
+          onTap: () => _submit(item),
+          trailing: IconButton(
+            tooltip: uiStrings.deleteSearchFromHistory,
+            icon: const Icon(Icons.close_rounded, size: 18),
+            onPressed: () async {
+              setState(() => history.remove(item));
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setString(_historyKey, jsonEncode(history));
+            },
+          ),
+        ),
+    ];
   }
 
   void _openHit(SearchHit hit) {

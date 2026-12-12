@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Campura One</string>
+    <string name="school_setup_required">School server setup required</string>
+    <string name="school_setup_help">Set the school HTTPS origin and dedicated watch account in the build configuration.</string>
+    <string name="event_updated">Event updated</string>
+    <string name="class_schedule">Classes</string>
+    <string name="academic_calendar">Academic calendar</string>
+    <string name="mode_list">List</string>
+    <string name="mode_day">Day</string>
+    <string name="mode_week">Week</string>
+    <string name="mode_month">Month</string>
+    <string name="updating">Updating…</string>
+    <string name="no_events_today">No events today</string>
+    <string name="display_mode">View · %1$s</string>
+    <string name="updating_kind">Updating %1$s…</string>
+    <string name="retry">Try again</string>
+    <string name="showing_cached">Offline · Showing saved events</string>
+    <string name="no_classes">No classes</string>
+    <string name="today">Today</string>
+    <string name="all_day">All day</string>
+    <string name="previous_month">Previous month</string>
+    <string name="previous_week">Previous week</string>
+    <string name="previous_day">Previous day</string>
+    <string name="next_month">Next month</string>
+    <string name="next_week">Next week</string>
+    <string name="next_day">Next day</string>
+    <string name="choose_date_label">Choose date, %1$s</string>
+    <string name="choose_date">Choose date</string>
+    <string name="no_events">No events</string>
+    <string name="no_events_on_day">No events on this day</string>
+    <string name="display_options">View options</string>
+    <string name="refresh">Refresh</string>
+    <string name="updated_at">Updated %1$s</string>
+    <string name="account_unavailable">Could not load your account. Try again.</string>
+    <string name="calendar_unavailable">Could not load events. Try again later.</string>
+    <string name="calendar_invalid">Could not read the calendar. Try again.</string>
+    <string name="watch_not_configured">Contact your school to configure the watch account and server.</string>
+    <string name="connection_failed">Unable to connect. Try again later.</string>
+    <string name="untitled_event">Academic event</string>
+    <plurals name="today_events">
+        <item quantity="one">%1$d event today</item>
+        <item quantity="other">%1$d events today</item>
+    </plurals>
+    <plurals name="day_accessibility">
+        <item quantity="one">%1$s, %2$d event</item>
+        <item quantity="other">%1$s, %2$d events</item>
+    </plurals>
+    <plurals name="first_class">
+        <item quantity="one">%1$d class · First at %2$s</item>
+        <item quantity="other">%1$d classes · First at %2$s</item>
+    </plurals>
+</resources>

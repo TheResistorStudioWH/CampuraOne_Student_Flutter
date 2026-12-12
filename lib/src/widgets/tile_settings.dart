@@ -1,15 +1,32 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum TileNotificationPreference {
-  off('关闭通知', '不再接收此磁贴的通知', Icons.notifications_off_outlined),
-  muteToday('今天内静音', '今天结束后自动打开', Icons.snooze_rounded),
-  muteWeek('一周内静音', '七天后自动打开', Icons.event_busy_rounded),
-  on('打开', '接收此磁贴的通知', Icons.notifications_active_outlined);
+  off(Icons.notifications_off_outlined),
+  muteToday(Icons.snooze_rounded),
+  muteWeek(Icons.event_busy_rounded),
+  on(Icons.notifications_active_outlined);
 
-  const TileNotificationPreference(this.title, this.description, this.icon);
-  final String title, description;
+  const TileNotificationPreference(this.icon);
+
   final IconData icon;
+
+  String title(UiStrings strings) => switch (this) {
+    off => strings.notificationsOff,
+    muteToday => strings.muteToday,
+    muteWeek => strings.muteWeek,
+    on => strings.notificationsOn,
+  };
+
+  String description(UiStrings strings) => switch (this) {
+    off => strings.notificationsOffHelp,
+    muteToday => strings.muteTodayHelp,
+    muteWeek => strings.muteWeekHelp,
+    on => strings.notificationsOnHelp,
+  };
+
 }
 
 class TileNotificationSettings {
@@ -107,15 +124,15 @@ class _SettingsSheetState extends State<_SettingsSheet> {
           Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
-              '${widget.title} · 通知设置',
+              UiStrings.of(context)!.notificationSettings((widget.title).toString()),
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
           for (final option in TileNotificationPreference.values)
             ListTile(
               leading: Icon(option.icon),
-              title: Text(option.title),
-              subtitle: Text(option.description),
+              title: Text(option.title(UiStrings.of(context)!)),
+              subtitle: Text(option.description(UiStrings.of(context)!)),
               trailing: value == option
                   ? const Icon(Icons.check_rounded)
                   : null,
@@ -125,9 +142,9 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                 if (mounted) setState(() => value = option);
               },
             ),
-          const Padding(
+           Padding(
             padding: EdgeInsets.all(12),
-            child: Text('当前保存此磁贴的通知偏好，具体提醒功能尚未开放。'),
+            child: Text(UiStrings.of(context)!.yourPreferenceIsSavedTileNotifications),
           ),
         ],
       ),

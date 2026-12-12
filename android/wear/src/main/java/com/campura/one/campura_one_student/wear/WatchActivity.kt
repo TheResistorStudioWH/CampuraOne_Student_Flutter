@@ -48,7 +48,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusRequester
@@ -79,8 +82,10 @@ import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -115,11 +120,11 @@ class WatchActivity : ComponentActivity() {
 @Composable
 private fun WatchConfigurationError() = SimpleList {
     item {
-        Text("学校服务器尚未配置", style = MaterialTheme.typography.titleMedium,
+        Text(stringResource(R.string.school_setup_required), style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     }
     item {
-        Text("请在构建配置中设置学校 HTTPS 根地址和手表专用账号。",
+        Text(stringResource(R.string.school_setup_help),
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     }
 }
@@ -143,7 +148,7 @@ private fun WatchRoot(store: CalendarStore) {
                 composable("${kind.name}/event/{id}") { entry ->
                     val id = java.net.URLDecoder.decode(entry.arguments?.getString("id") ?: "", "UTF-8")
                     val event = IcsCalendar.agenda(store.state(kind).entries, ViewState.selected[kind] ?: LocalDate.now()).find { it.id == id }
-                    if (event == null) SimpleList { item { Text("事项已更新") } }
+                    if (event == null) SimpleList { item { Text(stringResource(R.string.event_updated)) } }
                     else EventDetail(event)
                 }
             }
@@ -169,15 +174,15 @@ private object ViewState {
 
 @Composable
 private fun HomeScreen(store: CalendarStore, open: (CalendarKind) -> Unit) = SimpleList {
-    item { Text("域校屿", style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
+    item { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
     for (kind in CalendarKind.entries) {
         item {
             val state = store.state(kind)
             val count = IcsCalendar.eventsOn(state.entries, LocalDate.now()).size
             Button(onClick = { open(kind) }, modifier = Modifier.fillMaxWidth(),
                 icon = { Icon(if (kind == CalendarKind.COURSES) Icons.Filled.Schedule else Icons.Filled.CalendarMonth, null) },
-                label = { Text(kind.title) },
-                secondaryLabel = { Text(if (state.loading && state.entries.isEmpty()) "正在更新" else if (count == 0) "今天没有安排" else "今天 $count 项安排") },
+                label = { Text(stringResource(kind.titleRes)) },
+                secondaryLabel = { Text(if (state.loading && state.entries.isEmpty()) stringResource(R.string.updating) else if (count == 0) stringResource(R.string.no_events_today) else pluralStringResource(R.plurals.today_events, count, count)) },
             )
         }
     }
@@ -190,18 +195,18 @@ private fun CalendarScreen(kind: CalendarKind, store: CalendarStore, onOptions: 
     val selected = ViewState.selected[kind] ?: LocalDate.now()
     val mode = ViewState.mode[kind] ?: CalendarMode.DAY
     SimpleList(scrollKey = "$kind-$mode-$selected") {
-        item { Text(kind.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-        item { Button(onClick = onOptions, modifier = Modifier.fillMaxWidth(), label = { Text("显示方式 · ${mode.title}") }) }
-        if (state.entries.isEmpty() && state.loading) item { Text("正在更新${kind.title}") }
+        item { Text(stringResource(kind.titleRes), style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
+        item { Button(onClick = onOptions, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.display_mode, stringResource(mode.titleRes))) }) }
+        if (state.entries.isEmpty() && state.loading) item { Text(stringResource(R.string.updating_kind, stringResource(kind.titleRes))) }
         else if (state.entries.isEmpty() && state.error != null) {
-            item { Text(state.error) }
-            item { val scope = rememberCoroutineScope(); Button(onClick = { scope.launch { store.refresh() } }, label = { Text("重试") }) }
+            item { Text(stringResource(state.error)) }
+            item { val scope = rememberCoroutineScope(); Button(onClick = { scope.launch { store.refresh() } }, label = { Text(stringResource(R.string.retry)) }) }
         } else {
-            if (state.error != null) item { Text("暂未更新 · 显示上次内容", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (state.error != null) item { Text(stringResource(R.string.showing_cached), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             when (mode) {
                 CalendarMode.LIST -> agendaItems(state.entries, selected, onPicker, onDetail)
                 CalendarMode.DAY -> {
-                    item { DateControls(selected, "日", onPicker, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.minusDays(1)) } }, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.plusDays(1)) } }) }
+                    item { DateControls(selected, CalendarMode.DAY, onPicker, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.minusDays(1)) } }, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.plusDays(1)) } }) }
                     val events = IcsCalendar.eventsOn(state.entries, selected)
                     if (kind == CalendarKind.COURSES && events.any { !it.allDay }) {
                         for (event in events.filter { it.allDay }) item { EventButton(event, onDetail) }
@@ -209,79 +214,125 @@ private fun CalendarScreen(kind: CalendarKind, store: CalendarStore, onOptions: 
                     } else eventItems(events, onDetail)
                 }
                 CalendarMode.WEEK -> {
-                    item { DateControls(selected, "周", onPicker, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.minusWeeks(1)) } }, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.plusWeeks(1)) } }) }
+                    item { DateControls(selected, CalendarMode.WEEK, onPicker, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.minusWeeks(1)) } }, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.plusWeeks(1)) } }) }
                     for (day in IcsCalendar.week(selected)) item {
                         val events = IcsCalendar.eventsOn(state.entries, day)
                         Button(onClick = { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, day) }; ViewState.changeMode(context, kind, CalendarMode.DAY) },
-                            modifier = Modifier.fillMaxWidth(), label = { Text(dayLabel(day)) }, secondaryLabel = {
+                            modifier = Modifier.fillMaxWidth(), label = { Text(dayLabel(day, watchLocale())) }, secondaryLabel = {
                                 Column {
-                                    Text(if (events.isEmpty()) "没有课程" else "${events.size} 节 · ${events.first().start.format(timeFormat)} 起")
+                                    Text(if (events.isEmpty()) stringResource(R.string.no_classes) else pluralStringResource(R.plurals.first_class, events.size, events.size, formatTime(events.first().start, watchLocale())))
                                     WeekTimeline(events, day)
                                 }
                             })
                     }
                 }
                 CalendarMode.MONTH -> {
-                    item { DateControls(selected, "月", onPicker, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.minusMonths(1)) } }, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.plusMonths(1)) } }) }
+                    item { DateControls(selected, CalendarMode.MONTH, onPicker, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.minusMonths(1)) } }, { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, selected.plusMonths(1)) } }) }
                     item { MonthGrid(kind, state.entries, selected) }
                 }
             }
             if (selected != LocalDate.now() || mode == CalendarMode.LIST) item {
-                Button(onClick = { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, LocalDate.now()) } }, modifier = Modifier.fillMaxWidth(), label = { Text("今天") })
+                Button(onClick = { ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, LocalDate.now()) } }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.today)) })
             }
         }
     }
 }
 
-private val timeFormat = DateTimeFormatter.ofPattern("HH:mm", Locale.CHINA)
-private fun dayLabel(day: LocalDate): String = "${day.monthValue}月${day.dayOfMonth}日 ${day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.CHINA)}"
-internal fun eventRange(event: CalendarEntry): String {
+private val CalendarKind.titleRes: Int
+    get() = when (this) {
+        CalendarKind.COURSES -> R.string.class_schedule
+        CalendarKind.SCHOOL -> R.string.academic_calendar
+    }
+
+private val CalendarMode.titleRes: Int
+    get() = when (this) {
+        CalendarMode.LIST -> R.string.mode_list
+        CalendarMode.DAY -> R.string.mode_day
+        CalendarMode.WEEK -> R.string.mode_week
+        CalendarMode.MONTH -> R.string.mode_month
+    }
+
+@Composable
+private fun CalendarEntry.displayTitle(): String =
+    if (usesDefaultTitle) stringResource(R.string.untitled_event) else title
+
+@Composable
+private fun watchLocale(): Locale = LocalConfiguration.current.locales[0]
+
+private fun shortDate(day: LocalDate, locale: Locale): String =
+    day.format(DateTimeFormatter.ofPattern(if (locale.language == "zh") "M月d日" else "MMM d", locale))
+
+private fun dayLabel(day: LocalDate, locale: Locale): String =
+    "${shortDate(day, locale)} ${day.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)}"
+
+private fun formatTime(time: java.time.ZonedDateTime, locale: Locale): String =
+    time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
+
+internal fun eventRange(event: CalendarEntry, locale: Locale, allDayLabel: String): String {
+    val startDay = event.start.toLocalDate()
     if (event.allDay) {
         val endDay = event.end.minusNanos(1).toLocalDate()
-        val first = "${event.start.monthValue}月${event.start.dayOfMonth}日"
-        val last = "${endDay.monthValue}月${endDay.dayOfMonth}日"
-        return if (event.start.toLocalDate() == endDay) "$first · 全天" else "$first – $last · 全天"
+        val first = shortDate(startDay, locale)
+        return if (startDay == endDay) "$first · $allDayLabel"
+        else "$first – ${shortDate(endDay, locale)} · $allDayLabel"
     }
-    return if (event.start.toLocalDate() == event.end.toLocalDate())
-        "${event.start.format(timeFormat)}–${event.end.format(timeFormat)}"
-    else "${dayLabel(event.start.toLocalDate())} ${event.start.format(timeFormat)} – ${dayLabel(event.end.toLocalDate())} ${event.end.format(timeFormat)}"
+    val endDay = event.end.toLocalDate()
+    val startTime = formatTime(event.start, locale)
+    val endTime = formatTime(event.end, locale)
+    return if (startDay == endDay) "$startTime–$endTime"
+    else "${dayLabel(startDay, locale)} $startTime – ${dayLabel(endDay, locale)} $endTime"
 }
 
 @Composable
-private fun DateControls(day: LocalDate, unit: String, picker: () -> Unit, previous: () -> Unit, next: () -> Unit) {
+private fun DateControls(day: LocalDate, mode: CalendarMode, picker: () -> Unit, previous: () -> Unit, next: () -> Unit) {
+    val locale = watchLocale()
+    val previousLabel = stringResource(when (mode) {
+        CalendarMode.MONTH -> R.string.previous_month
+        CalendarMode.WEEK -> R.string.previous_week
+        else -> R.string.previous_day
+    })
+    val nextLabel = stringResource(when (mode) {
+        CalendarMode.MONTH -> R.string.next_month
+        CalendarMode.WEEK -> R.string.next_week
+        else -> R.string.next_day
+    })
+    val fullDate = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale))
+    val dateLabel = stringResource(R.string.choose_date_label, fullDate)
+    val title = if (mode == CalendarMode.MONTH)
+        day.format(DateTimeFormatter.ofPattern(if (locale.language == "zh") "yyyy年M月" else "MMM yyyy", locale))
+    else dayLabel(day, locale)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Button(onClick = previous, modifier = Modifier.size(42.dp).semantics { contentDescription = if (unit == "月") "上个月" else if (unit == "周") "上一周" else "前一天" }, label = { Text("‹") })
-        Text(if (unit == "月") "${day.year}/${day.monthValue}" else dayLabel(day),
-            modifier = Modifier.weight(1f).clickable(onClick = picker).semantics { contentDescription = "选择日期，${day.year}年${day.monthValue}月${day.dayOfMonth}日" }, textAlign = TextAlign.Center,
-            maxLines = 2, style = MaterialTheme.typography.labelMedium)
-        Button(onClick = next, modifier = Modifier.size(42.dp).semantics { contentDescription = if (unit == "月") "下个月" else if (unit == "周") "下一周" else "后一天" }, label = { Text("›") })
+        Button(onClick = previous, modifier = Modifier.size(42.dp).semantics { contentDescription = previousLabel }, label = { Text("‹") })
+        Text(title, modifier = Modifier.weight(1f).clickable(onClick = picker).semantics { contentDescription = dateLabel },
+            textAlign = TextAlign.Center, maxLines = 2, style = MaterialTheme.typography.labelMedium)
+        Button(onClick = next, modifier = Modifier.size(42.dp).semantics { contentDescription = nextLabel }, label = { Text("›") })
     }
 }
 
 private fun LazyListScope.agendaItems(source: List<CalendarEntry>, selected: LocalDate, picker: () -> Unit, detail: (String) -> Unit) {
     item { Button(onClick = picker, modifier = Modifier.fillMaxWidth(),
-        label = { Text("选择日期") }, secondaryLabel = { Text(dayLabel(selected)) }) }
+        label = { Text(stringResource(R.string.choose_date)) }, secondaryLabel = { Text(dayLabel(selected, watchLocale())) }) }
     val events = IcsCalendar.agenda(source, selected)
-    if (events.isEmpty()) item { Text("暂无安排") }
+    if (events.isEmpty()) item { Text(stringResource(R.string.no_events)) }
     var last: LocalDate? = null
     for (event in events) {
         val day = event.start.toLocalDate()
-        if (day != last) item { Text(dayLabel(day), color = MaterialTheme.colorScheme.primary) }
+        if (day != last) item { Text(dayLabel(day, watchLocale()), color = MaterialTheme.colorScheme.primary) }
         item { EventButton(event, detail) }
         last = day
     }
 }
 
 private fun LazyListScope.eventItems(events: List<CalendarEntry>, detail: (String) -> Unit) {
-    if (events.isEmpty()) item { Text("这一天没有安排") }
+    if (events.isEmpty()) item { Text(stringResource(R.string.no_events_on_day)) }
     for (event in events) item { EventButton(event, detail) }
 }
 
 @Composable
 private fun EventButton(event: CalendarEntry, detail: (String) -> Unit) {
     Button(onClick = { detail(event.id) }, modifier = Modifier.fillMaxWidth(), label = {
-        Text(event.title, maxLines = 3, overflow = TextOverflow.Ellipsis)
-    }, secondaryLabel = { Text(eventRange(event), maxLines = 2) })
+        Text(event.displayTitle(), maxLines = 3, overflow = TextOverflow.Ellipsis)
+    }, secondaryLabel = { Text(eventRange(event, watchLocale(), stringResource(R.string.all_day)), maxLines = 2) })
 }
 
 internal data class TimelineSlot(val event: CalendarEntry, val lane: Int, val lanes: Int)
@@ -330,9 +381,9 @@ private fun DayTimeline(events: List<CalendarEntry>, selected: LocalDate, detail
             Column(Modifier.offset(x = 30.dp + laneWidth * slot.lane, y = y).width(laneWidth - 2.dp)
                 .height(height).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(6.dp))
                 .clickable { detail(event.id) }.padding(4.dp)) {
-                Text(event.title, fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                Text(event.displayTitle(), fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = if (height > 60.dp) 3 else 1, overflow = TextOverflow.Ellipsis)
-                Text(event.start.format(timeFormat), fontSize = 9.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(formatTime(event.start, watchLocale()), fontSize = 9.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
         }
     }
@@ -347,17 +398,21 @@ internal fun displayMinutes(event: CalendarEntry, selected: LocalDate): Pair<Int
 @Composable
 private fun MonthGrid(kind: CalendarKind, entries: List<CalendarEntry>, selected: LocalDate) {
     val context = LocalContext.current
+    val locale = watchLocale()
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row { for (name in listOf("一", "二", "三", "四", "五", "六", "日")) Text(name, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 10.sp) }
+        Row { for (weekday in DayOfWeek.entries) Text(weekday.getDisplayName(TextStyle.NARROW, locale), modifier = Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 10.sp) }
         for (week in IcsCalendar.month(selected).chunked(7)) {
             Row {
                 for (day in week) {
+                    val count = day?.let { IcsCalendar.eventsOn(entries, it).size } ?: 0
+                    val dateDescription = if (day == null) "" else pluralStringResource(
+                        R.plurals.day_accessibility, count, shortDate(day, locale), count,
+                    )
                     Box(modifier = Modifier.weight(1f).height(31.dp).then(if (day != null) Modifier.clickable {
                         ViewState.selected = ViewState.selected.toMutableMap().apply { put(kind, day) }
                         ViewState.changeMode(context, kind, CalendarMode.DAY)
-                    }.semantics { contentDescription = "${day.monthValue}月${day.dayOfMonth}日，${IcsCalendar.eventsOn(entries, day).size}项安排" } else Modifier), contentAlignment = Alignment.Center) {
+                    }.semantics { contentDescription = dateDescription } else Modifier), contentAlignment = Alignment.Center) {
                         if (day != null) {
-                            val count = IcsCalendar.eventsOn(entries, day).size
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("${day.dayOfMonth}", fontSize = 11.sp, color = if (day == LocalDate.now()) MaterialTheme.colorScheme.primary else Color.Unspecified)
                                 if (count > 0) Box(Modifier.size(3.dp).background(MaterialTheme.colorScheme.tertiary, CircleShape))
@@ -390,14 +445,15 @@ private fun WeekTimeline(events: List<CalendarEntry>, day: LocalDate) {
 private fun OptionsScreen(kind: CalendarKind, store: CalendarStore, back: () -> Unit, picker: () -> Unit) {
     val context = LocalContext.current
     SimpleList {
-        item { Text("显示选项", style = MaterialTheme.typography.titleMedium) }
+        item { Text(stringResource(R.string.display_options), style = MaterialTheme.typography.titleMedium) }
         for (mode in CalendarMode.entries.filter { kind == CalendarKind.COURSES || it != CalendarMode.WEEK }) item {
             Button(onClick = { ViewState.changeMode(context, kind, mode); back() },
-                modifier = Modifier.fillMaxWidth(), label = { Text(if (ViewState.mode[kind] == mode) "✓ ${mode.title}" else mode.title) })
+                modifier = Modifier.fillMaxWidth(), label = { Text(if (ViewState.mode[kind] == mode) "✓ ${stringResource(mode.titleRes)}" else stringResource(mode.titleRes)) })
         }
-        item { Button(onClick = picker, modifier = Modifier.fillMaxWidth(), label = { Text("选择日期") }) }
-        item { val scope = rememberCoroutineScope(); Button(onClick = { scope.launch { store.refresh() }; back() }, modifier = Modifier.fillMaxWidth(), label = { Text("刷新") }) }
-        store.state(kind).updatedAt?.let { updated -> item { Text("更新于 ${DateTimeFormatter.ofPattern("M/d HH:mm").withZone(java.time.ZoneId.systemDefault()).format(updated)}") } }
+        item { Button(onClick = picker, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.choose_date)) }) }
+        item { val scope = rememberCoroutineScope(); Button(onClick = { scope.launch { store.refresh() }; back() }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.refresh)) }) }
+        store.state(kind).updatedAt?.let { updated -> item { Text(stringResource(R.string.updated_at, DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+            .withLocale(watchLocale()).withZone(java.time.ZoneId.systemDefault()).format(updated))) } }
     }
 }
 
@@ -411,9 +467,9 @@ private fun DatePickerScreen(kind: CalendarKind, back: () -> Unit) {
 
 @Composable
 private fun EventDetail(event: CalendarEntry) = SimpleList {
-    item { Text(event.title, style = MaterialTheme.typography.titleMedium) }
-    item { Text(dayLabel(event.start.toLocalDate())) }
-    item { Text(eventRange(event)) }
+    item { Text(event.displayTitle(), style = MaterialTheme.typography.titleMedium) }
+    item { Text(dayLabel(event.start.toLocalDate(), watchLocale())) }
+    item { Text(eventRange(event, watchLocale(), stringResource(R.string.all_day))) }
     event.location?.let { item { Text(it) } }
     event.notes?.let { item { Text(it) } }
 }

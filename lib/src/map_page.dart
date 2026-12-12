@@ -1,3 +1,5 @@
+import '../l10n/ui_strings.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -27,7 +29,6 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
   AMapLocation? location;
   bool? consent;
   bool locationAllowed = false;
-  final toolKey = GlobalKey();
   Timer? minuteTimer;
   bool foreground = true;
   bool requestingLocation = false;
@@ -102,7 +103,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     try {
       await _requestLocationOnce();
     } catch (_) {
-      if (mounted) setState(() => locationMessage = '暂时无法读取定位，请稍后重试');
+      if (mounted) _locationUnavailable(uiStrings.couldNotGetYourLocationTry);
     } finally {
       requestingLocation = false;
     }
@@ -110,7 +111,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
 
   Future<void> _requestLocationOnce() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      if (mounted) setState(() => locationMessage = '系统定位服务未开启');
+      if (mounted) _locationUnavailable(uiStrings.locationServicesAreOff);
       return;
     }
     var permission = await Geolocator.checkPermission();
@@ -120,7 +121,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     if (!mounted) return;
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      setState(() => locationMessage = '定位权限未开启，可在系统设置中授权');
+      _locationUnavailable(uiStrings.allowLocationAccessInSystemSettings);
       return;
     }
     setState(() {
@@ -128,6 +129,12 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       locationMessage = null;
     });
   }
+
+  void _locationUnavailable(String message) => setState(() {
+    locationAllowed = false;
+    location = null;
+    locationMessage = message;
+  });
 
   void _recenter() {
     if (location != null) {
@@ -139,172 +146,68 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ready = _amapKey.isNotEmpty && consent == true;
     final next = CourseSchedule.demo.nextAfter(DateTime.now());
     final bottom = MediaQuery.paddingOf(context).bottom + 12;
     return SafeArea(
       bottom: false,
       child: Stack(
         children: [
-          Positioned.fill(
-            child: !widget.active || !foreground
-                ? ColoredBox(color: colors.surfaceContainerLow)
-                : _mapBody(context),
-          ),
-          Positioned(
-            top: 12,
-            left: 16,
-            right: 16,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Material(
-                    color: colors.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(28),
-                    elevation: 3,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(28),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SearchPage(),
+          if (ready && widget.active && foreground)
+            Positioned.fill(child: _mapBody(context)),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, bottom),
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                final compact =
+                    bounds.maxHeight < 380 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 20;
+                final controls = _controls(
+                  context,
+                  next,
+                  ready: ready,
+                  compact: compact,
+                );
+                final placeholder = ready
+                    ? null
+                    : Center(
+                        child: SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 480),
+                            child: _mapBody(context),
+                          ),
                         ),
-                      ),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 15,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.search_rounded),
-                            SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                '搜索促销、商品和商户',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(
-                  tooltip: '个人资料',
-                  onPressed: widget.onOpenProfile,
-                  icon: const Icon(Icons.person_rounded),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: bottom,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+                      );
+                if (placeholder != null &&
+                    bounds.maxHeight < 300 &&
+                    bounds.maxWidth >= 560) {
+                  return Row(
+                    spacing: 16,
                     children: [
-                      if (next != null) ...[
-                        ActionChip(
-                          avatar: const Icon(Icons.menu_book_rounded, size: 18),
-                          label: Text(
-                            '${_countdown(next.course.startOn(next.day))} · ${next.course.title} · 演示',
-                          ),
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => CoursePage(initialDate: next.day),
+                      Expanded(
+                        child: Center(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              spacing: 16,
+                              children: [_searchRow(context), controls],
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        ActionChip(
-                          avatar: const Icon(Icons.place_outlined, size: 18),
-                          label: Text(next.course.location),
-                          onPressed: () => _courseLocation(next),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      ActionChip(
-                        avatar: const Icon(Icons.shield_outlined, size: 18),
-                        label: const Text('平安确认'),
-                        onPressed: () => _pending('平安确认'),
                       ),
+                      Expanded(child: placeholder),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  );
+                }
+                return Column(
                   children: [
-                    IconButton.filledTonal(
-                      key: toolKey,
-                      tooltip: '展开实用工具',
-                      style: IconButton.styleFrom(
-                        minimumSize: const Size(52, 52),
-                      ),
-                      onPressed: _showTools,
-                      icon: const Icon(Icons.menu_rounded),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Card(
-                        key: const ValueKey('map-location-card'),
-                        margin: EdgeInsets.zero,
-                        elevation: 2,
-                        color: colors.surfaceContainerHigh,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      location != null
-                                          ? '当前位置'
-                                          : locationMessage != null
-                                          ? '无法获取当前位置'
-                                          : '正在确定当前位置…',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall,
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      location != null
-                                          ? '定位精度约 ±${location!.accuracy.toStringAsFixed(0)} 米'
-                                          : locationMessage ?? '首次定位可能需要几秒钟',
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                tooltip: '回到当前位置',
-                                onPressed: _recenter,
-                                icon: const Icon(Icons.my_location_rounded),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                    _searchRow(context),
+                    const SizedBox(height: 8),
+                    Expanded(child: placeholder ?? const SizedBox.shrink()),
+                    const SizedBox(height: 8),
+                    controls,
                   ],
-                ),
-              ],
+                );
+              },
             ),
           ),
         ],
@@ -312,10 +215,179 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     );
   }
 
+  Widget _searchRow(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Material(
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(28),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(28),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Icon(Icons.search_rounded),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      UiStrings.of(context)!
+                          .searchPromotionsProductsAndMerchants,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      IconButton.filledTonal(
+        tooltip: UiStrings.of(context)!.profile,
+        onPressed: widget.onOpenProfile,
+        icon: const Icon(Icons.person_rounded),
+      ),
+    ],
+  );
+
+  Widget _controls(
+    BuildContext context,
+    CourseOccurrence? next, {
+    required bool ready,
+    required bool compact,
+  }) {
+    final theme = Theme.of(context);
+    final tools = IconButton.filledTonal(
+      tooltip: UiStrings.of(context)!.showUtilities,
+      style: IconButton.styleFrom(minimumSize: const Size.square(52)),
+      onPressed: _showTools,
+      icon: const Icon(Icons.menu_rounded),
+    );
+    final shortcuts = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 8,
+        children: [
+          if (next != null) ...[
+            ActionChip(
+              avatar: const Icon(Icons.menu_book_rounded, size: 18),
+              label: Text(
+                UiStrings.of(context)!.demo(
+                  (_countdown(next.course.startOn(next.day))).toString(),
+                  (next.course.title).toString(),
+                ),
+              ),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CoursePage(initialDate: next.day),
+                ),
+              ),
+            ),
+            ActionChip(
+              avatar: const Icon(Icons.place_outlined, size: 18),
+              label: Text(next.course.location),
+              onPressed: () => _courseLocation(next),
+            ),
+          ],
+          ActionChip(
+            avatar: const Icon(Icons.shield_outlined, size: 18),
+            label: Text(UiStrings.of(context)!.safetyCheckIn),
+            onPressed: () => _pending(UiStrings.of(context)!.safetyCheckIn),
+          ),
+        ],
+      ),
+    );
+    final recenter = IconButton.filledTonal(
+      tooltip:
+          locationMessage ?? UiStrings.of(context)!.centerOnCurrentLocation,
+      onPressed: _recenter,
+      icon: Icon(
+        locationMessage == null
+            ? Icons.my_location_rounded
+            : Icons.location_disabled_rounded,
+      ),
+    );
+    if (compact || !ready) {
+      return Row(
+        spacing: 8,
+        children: [
+          tools,
+          Expanded(child: shortcuts),
+          if (ready) recenter,
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        shortcuts,
+        const SizedBox(height: 8),
+        Row(
+          spacing: 10,
+          children: [
+            tools,
+            Expanded(
+              child: Card(
+                key: const ValueKey('map-location-card'),
+                margin: EdgeInsets.zero,
+                color: theme.colorScheme.surfaceContainerHigh,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              location != null
+                                  ? UiStrings.of(context)!.currentLocation
+                                  : locationMessage != null
+                                  ? UiStrings.of(context)!
+                                        .couldNotGetYourLocation
+                                  : UiStrings.of(context)!.findingYourLocation,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              location != null
+                                  ? UiStrings.of(context)!.locationAccuracyM(
+                                      (location!.accuracy.toStringAsFixed(0))
+                                          .toString(),
+                                    )
+                                  : locationMessage ??
+                                        UiStrings.of(context)!
+                                            .theFirstLocationFixMayTake,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      recenter,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   String _countdown(DateTime start) {
     final minutes = math.max(1, start.difference(DateTime.now()).inMinutes);
-    if (minutes < 60) return '$minutes 分钟后';
-    if (minutes < 1440) return '${minutes ~/ 60} 小时后';
+    if (minutes < 60) return uiStrings.inMinuteOtherInMinutes(minutes);
+    if (minutes < 1440) return uiStrings.inHourOtherInHours(minutes ~/ 60);
     return '${start.month}/${start.day} ${minuteLabel(start.hour * 60 + start.minute)}';
   }
 
@@ -324,7 +396,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
         context: context,
         showDragHandle: true,
         builder: (_) => SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -337,7 +409,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                 const SizedBox(height: 12),
                 Text('${next.course.title} · ${next.course.timeLabel}'),
                 const SizedBox(height: 8),
-                const Text('这是演示课程地点。真实教室和校园路线将在校园数据接入后提供。'),
+                Text(uiStrings.demoClassroomCampusDataIsRequired),
               ],
             ),
           ),
@@ -347,105 +419,79 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     context: context,
     builder: (_) => AlertDialog(
       title: Text(title),
-      content: const Text('功能待开放'),
+      content: Text(uiStrings.comingSoon2),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('知道了'),
+          child: Text(uiStrings.gotIt),
         ),
       ],
     ),
   );
 
-  Future<void> _showTools() async {
-    final box = toolKey.currentContext!.findRenderObject()! as RenderBox;
-    final origin = box.localToGlobal(Offset.zero);
-    final size = MediaQuery.sizeOf(context);
-    final top = MediaQuery.paddingOf(context).top;
-    final colors = Theme.of(context).colorScheme;
-    final selected = await showGeneralDialog<String>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: '收起实用工具',
-      barrierColor: Colors.black26,
-      transitionDuration: Duration(
-        milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 220,
+  Future<void> _showTools() => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (sheet) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(
+                uiStrings.utilities,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              trailing: IconButton(
+                tooltip: uiStrings.hideUtilities,
+                onPressed: () => Navigator.pop(sheet),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+            for (final item in [
+              (
+                Icons.storefront_rounded,
+                uiStrings.campusMerchants,
+                const ShopsPage(),
+              ),
+              (
+                Icons.sell_outlined,
+                uiStrings.recentPromotions,
+                const PromotionsPage(),
+              ),
+              (Icons.grid_view_rounded, uiStrings.tools, const ToolboxPage()),
+            ])
+              ListTile(
+                leading: Icon(item.$1),
+                title: Text(item.$2),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.pop(sheet);
+                  Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => item.$3));
+                },
+              ),
+            const Divider(),
+            for (final item in [
+              (Icons.auto_awesome_rounded, uiStrings.recommendations),
+              (Icons.history_rounded, uiStrings.lastOrder),
+              (Icons.shopping_cart_outlined, uiStrings.cart),
+              (Icons.shield_outlined, uiStrings.safetyCheckIn),
+            ])
+              ListTile(
+                enabled: false,
+                leading: Icon(item.$1),
+                title: Text(item.$2),
+                subtitle: Text(uiStrings.comingSoon),
+              ),
+          ],
+        ),
       ),
-      transitionBuilder: (context, animation, secondary, child) =>
-          FadeTransition(
-            opacity: animation,
-            child: ScaleTransition(
-              scale: Tween(begin: .94, end: 1.0).animate(
-                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-              ),
-              alignment: Alignment.bottomLeft,
-              child: child,
-            ),
-          ),
-      pageBuilder: (context, _, _) => Stack(
-        children: [
-          Positioned(
-            left: origin.dx,
-            bottom: size.height - origin.dy + 8,
-            width: math.min(300, size.width - origin.dx - 16),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: math.max(100, origin.dy - top - 16),
-              ),
-              child: Material(
-                color: colors.surfaceContainerHigh,
-                elevation: 5,
-                borderRadius: BorderRadius.circular(24),
-                clipBehavior: Clip.antiAlias,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-                        child: Text(
-                          '实用工具',
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                      ),
-                      for (final item in [
-                        (Icons.auto_awesome_rounded, '智能推荐', '结合课表安排饮食 · 待开放'),
-                        (Icons.history_rounded, '上次购买', '快速回到最近订单 · 待开放'),
-                        (Icons.shopping_cart_outlined, '购物车', '查看已加入的商品 · 待开放'),
-                        (Icons.shield_outlined, '平安确认', '功能待开放'),
-                      ])
-                        ListTile(
-                          leading: Icon(item.$1, color: colors.primary),
-                          title: Text(item.$2),
-                          subtitle: Text(item.$3),
-                          trailing: const Icon(
-                            Icons.north_east_rounded,
-                            size: 16,
-                          ),
-                          onTap: () => Navigator.of(context).pop(item.$2),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: origin.dx,
-            top: origin.dy,
-            child: IconButton.filledTonal(
-              tooltip: '收起实用工具',
-              style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (mounted && selected != null) await _pending(selected);
-  }
+    ),
+  );
 
   Widget _mapBody(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -455,25 +501,26 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     if (_amapKey.isEmpty) {
       return _MapPlaceholder(
         icon: Icons.map_rounded,
-        title: '高德地图待配置',
-        message: '地图页、校园搜索和工具已就绪。加入你申请的 Android Key 后即可显示高德底图。',
-        actionLabel: null,
-        onAction: null,
+        title: UiStrings.of(context)!.amapSetupRequired,
+        message: UiStrings.of(context)!.amapMissingKey,
+        actionLabel: UiStrings.of(context)!.browseCampusMerchants,
+        onAction: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const ShopsPage())),
       );
     }
     if (consent == false) {
       return _MapPlaceholder(
         icon: Icons.privacy_tip_rounded,
-        title: '使用高德地图前',
-        message: '地图展示与定位由高德地图 SDK 提供。使用时会向高德提供设备、网络和位置信息。请先阅读高德隐私政策；同意后才会初始化地图和申请定位权限。',
-        actionLabel: '同意并打开地图',
+        title: UiStrings.of(context)!.beforeUsingAmap,
+        message: UiStrings.of(context)!.amapProvidesMapsAndLocationServices,
+        actionLabel: UiStrings.of(context)!.agreeAndOpenMap,
         onAction: _acceptMapPrivacy,
         footer: TextButton(
           onPressed: () => launchUrl(
             Uri.parse('https://lbs.amap.com/pages/privacy/'),
             mode: LaunchMode.externalApplication,
           ),
-          child: const Text('查看高德隐私政策'),
+          child: Text(UiStrings.of(context)!.readTheAmapPrivacyPolicy),
         ),
       );
     }
@@ -497,6 +544,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       scaleEnabled: true,
       onMapCreated: (mapController) => controller = mapController,
       onLocationChanged: (newLocation) {
+        if (!mounted || !widget.active || !locationAllowed) return;
         setState(() => location = newLocation);
         if (!centeredOnce) {
           centeredOnce = true;
@@ -528,30 +576,36 @@ class _MapPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
+    final compact = MediaQuery.sizeOf(context).height < 680;
+    return Card(
+      margin: EdgeInsets.zero,
       color: colors.surfaceContainerLow,
-      alignment: Alignment.center,
-      padding: const EdgeInsets.fromLTRB(20, 80, 20, 210),
-      child: SingleChildScrollView(
-        child: Card(
-          color: colors.surfaceContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 64, color: colors.primary),
-                const SizedBox(height: 18),
-                Text(title, style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 10),
-                Text(message, textAlign: TextAlign.center),
-                const SizedBox(height: 18),
-                ?footer,
-                if (actionLabel != null)
-                  FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-              ],
+      child: Padding(
+        padding: EdgeInsets.all(compact ? 14 : 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!compact) ...[
+              Icon(icon, size: 56, color: colors.primary),
+              const SizedBox(height: 16),
+            ],
+            Text(
+              title,
+              style: Theme.of(context).textTheme.titleLarge,
+              textAlign: TextAlign.center,
             ),
-          ),
+            const SizedBox(height: 10),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.onSurfaceVariant),
+            ),
+            const SizedBox(height: 18),
+            ?footer,
+            if (actionLabel != null)
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
         ),
       ),
     );

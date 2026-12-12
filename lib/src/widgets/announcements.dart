@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,17 +11,19 @@ import '../schedule/course_schedule.dart';
 import 'detail_scaffold.dart';
 
 String announcementDate(CampusAnnouncement item) {
-  if (item.startTime == null && item.endTime == null) return '有效期不限';
-  return '${item.startTime == null ? '即日起' : dateLabel(item.startTime!.toLocal())} — ${item.endTime == null ? '长期有效' : dateLabel(item.endTime!.toLocal())}';
+  if (item.startTime == null && item.endTime == null) {
+    return uiStrings.noExpiration;
+  }
+  return '${item.startTime == null ? uiStrings.fromNow : dateLabel(item.startTime!.toLocal())} — ${item.endTime == null ? uiStrings.noEndDate : dateLabel(item.endTime!.toLocal())}';
 }
 
 String announcementRemaining(CampusAnnouncement item) {
-  if (item.endTime == null) return '长期有效';
+  if (item.endTime == null) return uiStrings.noEndDate;
   final minutes = item.endTime!.difference(DateTime.now()).inMinutes;
-  if (minutes < 0) return '已结束';
-  if (minutes < 60) return '即将结束';
-  if (minutes < 1440) return '剩余 ${minutes ~/ 60} 小时';
-  return '剩余 ${(minutes / 1440).ceil()} 天';
+  if (minutes < 0) return uiStrings.ended;
+  if (minutes < 60) return uiStrings.endingSoon;
+  if (minutes < 1440) return uiStrings.hourLeftOtherHoursLeft(minutes ~/ 60);
+  return uiStrings.dayLeftOtherDaysLeft((minutes / 1440).ceil());
 }
 
 class AnnouncementBanner extends StatefulWidget {
@@ -37,18 +41,17 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
     builder: (context, _) {
       final controller = widget.controller;
       final colors = Theme.of(context).colorScheme;
-      final rowHeight =
-          88.0 +
-          (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0, 22) * 3;
+      final compact =
+          MediaQuery.sizeOf(context).width < 360 ||
+          MediaQuery.textScalerOf(context).scale(14) > 18;
       return Column(
         children: [
-          SizedBox(
-            height: rowHeight,
+          IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: 76,
+                  width: compact ? 64 : 76,
                   child: Card(
                     key: const ValueKey('important-notice-entry'),
                     margin: EdgeInsets.zero,
@@ -98,28 +101,37 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                         if (!expanded) showAll = false;
                       }),
                       child: Padding(
-                        padding: const EdgeInsets.all(14),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 10 : 14,
+                          vertical: 16,
+                        ),
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.campaign_rounded,
-                              color: colors.onTertiaryContainer,
-                            ),
-                            const SizedBox(width: 8),
+                            if (!compact) ...[
+                              Icon(
+                                Icons.campaign_rounded,
+                                color: colors.onTertiaryContainer,
+                              ),
+                              const SizedBox(width: 8),
+                            ],
                             Expanded(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    controller.loadFailed ? '通知加载失败' : '校园通知',
+                                    controller.loadFailed
+                                        ? UiStrings.of(context)!
+                                              .couldNotLoadAnnouncements
+                                        : UiStrings.of(context)!
+                                              .campusAnnouncements,
                                     style: Theme.of(context)
                                         .textTheme
                                         .labelLarge,
                                   ),
                                   Text(
                                     controller.summaryLabel,
-                                    maxLines: expanded ? 2 : 1,
+                                    maxLines: expanded || compact ? 2 : 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context)
                                         .textTheme
@@ -162,9 +174,12 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                           children: [
                             if (showAll) ...[
                               if (controller.short.isEmpty)
-                                const Padding(
+                                Padding(
                                   padding: EdgeInsets.all(16),
-                                  child: Text('暂无新的短通知'),
+                                  child: Text(
+                                    UiStrings.of(context)!
+                                        .noNewShortAnnouncements,
+                                  ),
                                 ),
                               for (final item in controller.short)
                                 _ShortNoticeRow(
@@ -178,11 +193,16 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                                   child: TextButton(
                                     onPressed: () =>
                                         setState(() => showAll = !showAll),
-                                    child: Text(showAll ? '收起' : '查看完整信息'),
+                                    child: Text(
+                                      showAll
+                                          ? UiStrings.of(context)!.collapse
+                                          : UiStrings.of(context)!.readMore,
+                                    ),
                                   ),
                                 ),
                                 IconButton(
-                                  tooltip: '打开短通知列表',
+                                  tooltip: UiStrings.of(context)!
+                                      .openShortAnnouncements,
                                   onPressed: () => Navigator.of(context).push(
                                     MaterialPageRoute<void>(
                                       builder: (_) => AnnouncementsPage(
@@ -243,16 +263,23 @@ class _ShortNoticePage extends StatelessWidget {
           ? item
           : controller!.notices.where((n) => n.id == item.id).firstOrNull;
       return DetailScaffold(
-        title: '${item.category}通知',
+        title: UiStrings.of(context)!.announcement((item.category).toString()),
         child: current == null
-            ? const Center(child: Text('此通知已不在有效列表中'))
+            ? Center(
+                child: Text(
+                  UiStrings.of(context)!.thisAnnouncementIsNoLongerActive,
+                ),
+              )
             : SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      announcementDate(current),
+                      controller?.isDemo == true
+                          ? UiStrings.of(context)!
+                                .demoNoticeDated(announcementDate(current))
+                          : announcementDate(current),
                       style: Theme.of(context).textTheme.labelMedium,
                     ),
                     const SizedBox(height: 16),
@@ -296,10 +323,15 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                     (filter == null || filter == n.type),
               );
       return DetailScaffold(
-        title: '短通知',
+        title: UiStrings.of(context)!.shortAnnouncements,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.controller?.isDemo ?? widget.announcements == null)
+              Text(
+                UiStrings.of(context)!.demoNotice,
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
             Wrap(
               spacing: 8,
               children: [
@@ -307,10 +339,10 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                   ChoiceChip(
                     label: Text(
                       type == null
-                          ? '全部'
+                          ? UiStrings.of(context)!.all
                           : type == 1
-                          ? '紧急'
-                          : '日常',
+                          ? UiStrings.of(context)!.urgent
+                          : UiStrings.of(context)!.general,
                     ),
                     selected: type == filter,
                     onSelected: (_) => setState(() => filter = type),
@@ -319,7 +351,10 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
             ),
             const SizedBox(height: 12),
             if (items.isEmpty)
-              const Padding(padding: EdgeInsets.all(24), child: Text('暂无短通知')),
+              Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(UiStrings.of(context)!.noShortAnnouncements),
+              ),
             for (final item in items)
               Card(
                 child: Padding(
@@ -385,9 +420,11 @@ class _MarkdownAnnouncementsPageState extends State<MarkdownAnnouncementsPage> {
               .where((n) => n.type == 2 && n.isActive(DateTime.now()))
               .toList();
       return DetailScaffold(
-        title: '重要通知',
+        title: UiStrings.of(context)!.importantAnnouncements,
         child: items.isEmpty
-            ? const Center(child: Text('暂无重要通知'))
+            ? Center(
+                child: Text(UiStrings.of(context)!.noImportantAnnouncements),
+              )
             : ListView.separated(
                 padding: const EdgeInsets.all(20),
                 itemCount: items.length,
@@ -399,7 +436,11 @@ class _MarkdownAnnouncementsPageState extends State<MarkdownAnnouncementsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      announcementDate(items[i]),
+                      (widget.controller?.isDemo ??
+                              widget.announcements == null)
+                          ? UiStrings.of(context)!
+                                .demoNoticeDated(announcementDate(items[i]))
+                          : announcementDate(items[i]),
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                     const SizedBox(height: 12),

@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -19,12 +21,12 @@ class _AdvertisementDeckState extends State<AdvertisementDeck> {
   });
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '广告图片叠放',
-    value: '第 ${selected + 1} 张，共 ${DemoData.largeAdAssets.length} 张',
+    label: UiStrings.of(context)!.adImageStack,
+    value: UiStrings.of(context)!.imageOf((selected + 1).toString(), (DemoData.largeAdAssets.length).toString()),
     increasedValue:
-        '第 ${(selected + 1) % DemoData.largeAdAssets.length + 1} 张，共 ${DemoData.largeAdAssets.length} 张',
+        UiStrings.of(context)!.imageOf(((selected + 1) % DemoData.largeAdAssets.length + 1).toString(), (DemoData.largeAdAssets.length).toString()),
     decreasedValue:
-        '第 ${(selected - 1 + DemoData.largeAdAssets.length) % DemoData.largeAdAssets.length + 1} 张，共 ${DemoData.largeAdAssets.length} 张',
+        UiStrings.of(context)!.imageOf(((selected - 1 + DemoData.largeAdAssets.length) % DemoData.largeAdAssets.length + 1).toString(), (DemoData.largeAdAssets.length).toString()),
     onIncrease: () => advance(1),
     onDecrease: () => advance(-1),
     child: LayoutBuilder(
@@ -115,7 +117,7 @@ class _AdvertisementPageState extends State<AdvertisementPage> {
       title: Text('${selected + 1} / ${DemoData.largeAdAssets.length}'),
       actions: [
         IconButton(
-          tooltip: grid ? '查看单张' : '查看全部图片',
+          tooltip: grid ? UiStrings.of(context)!.viewOneImage : UiStrings.of(context)!.viewAllImages,
           onPressed: () => setState(() => grid = !grid),
           icon: Icon(grid ? Icons.photo_outlined : Icons.grid_view_rounded),
         ),
@@ -147,11 +149,11 @@ class _AdvertisementPageState extends State<AdvertisementPage> {
               onChanged: (i) => setState(() => selected = i),
             ),
     ),
-    bottomNavigationBar: const SafeArea(
+    bottomNavigationBar:  SafeArea(
       child: Padding(
         padding: EdgeInsets.all(14),
         child: Text(
-          '本地演示广告素材',
+          UiStrings.of(context)!.demoAdImages,
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.white70),
         ),

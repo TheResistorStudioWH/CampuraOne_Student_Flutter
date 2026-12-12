@@ -1,3 +1,5 @@
+import '../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import 'demo_data.dart';
@@ -11,8 +13,22 @@ export 'widgets/announcements.dart'
     show AnnouncementsPage, MarkdownAnnouncementsPage;
 export 'widgets/advertisement_deck.dart' show AdvertisementPage;
 
+List<CampusPromotion> activePromotions({required bool hot}) {
+  final sales = DemoData.promotions.where((sale) => sale.isActive).toList();
+  if (hot) {
+    sales.sort(
+      (a, b) =>
+          (a.endTime ?? DateTime(9999)).compareTo(b.endTime ?? DateTime(9999)),
+    );
+  } else {
+    sales.shuffle();
+  }
+  return sales;
+}
+
 class PromotionsPage extends StatefulWidget {
-  const PromotionsPage({super.key, this.initialHot = false});
+  const PromotionsPage({super.key, this.initialHot = false, this.initialOrder});
+  final List<CampusPromotion>? initialOrder;
   final bool initialHot;
   @override
   State<PromotionsPage> createState() => _PromotionsPageState();
@@ -20,44 +36,41 @@ class PromotionsPage extends StatefulWidget {
 
 class _PromotionsPageState extends State<PromotionsPage> {
   late bool hot = widget.initialHot;
-  late List<CampusPromotion> random = [...DemoData.promotions]..shuffle();
+  late List<CampusPromotion> random =
+      !widget.initialHot && widget.initialOrder != null
+      ? widget.initialOrder!
+      : activePromotions(hot: false);
 
   @override
   Widget build(BuildContext context) {
-    final events = (hot ? [...DemoData.promotions] : random)
-        .where((s) => s.isActive)
-        .toList();
-    if (hot) {
-      events.sort(
-        (a, b) => (a.endTime ?? DateTime(9999)).compareTo(
-          b.endTime ?? DateTime(9999),
-        ),
-      );
-    }
+    final events = hot
+        ? activePromotions(hot: true)
+        : random.where((sale) => sale.isActive).toList();
     return DetailScaffold(
-      title: '最近促销',
+      title: UiStrings.of(context)!.recentPromotions,
       feature: 'salesTimeline',
       actions: [
-        IconButton(
-          tooltip: '刷新推荐',
-          onPressed: () =>
-              setState(() => random = [...DemoData.promotions]..shuffle()),
-          icon: const Icon(Icons.refresh_rounded),
-        ),
+        if (!hot)
+          IconButton(
+            tooltip: UiStrings.of(context)!.refreshSuggestions,
+            onPressed: () =>
+                setState(() => random = activePromotions(hot: false)),
+            icon: const Icon(Icons.refresh_rounded),
+          ),
       ],
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           SegmentedButton<bool>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: false,
-                label: Text('随机推荐'),
+                label: Text(UiStrings.of(context)!.randomPicks),
                 icon: Icon(Icons.shuffle_rounded),
               ),
               ButtonSegment(
                 value: true,
-                label: Text('热榜'),
+                label: Text(UiStrings.of(context)!.trending),
                 icon: Icon(Icons.local_fire_department_rounded),
               ),
             ],
@@ -66,31 +79,39 @@ class _PromotionsPageState extends State<PromotionsPage> {
           ),
           const SizedBox(height: 14),
           if (hot)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 12),
-              child: Text('演示榜单按结束时间排列 · 暂无真实热度数据'),
+              child: Text(UiStrings.of(context)!.demoRankingByEndDate),
             ),
-          for (final sale in events) _promotionCard(context, sale),
+          if (events.isEmpty)
+            Text(UiStrings.of(context)!.noActiveDemoPromotions),
+          for (final sale in events)
+            Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: PromotionRow(sale: sale),
+            ),
         ],
       ),
     );
   }
+}
 
-  Widget _promotionCard(BuildContext context, CampusPromotion sale) {
+class PromotionRow extends StatelessWidget {
+  const PromotionRow({super.key, required this.sale});
+  final CampusPromotion sale;
+
+  @override
+  Widget build(BuildContext context) {
     final product = DemoData.products.firstWhere((p) => p.id == sale.productId);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(12),
-        leading: CircleAvatar(child: Icon(product.icon)),
-        title: Text(sale.rule),
-        subtitle: Text('${product.name} · ${sale.remainingLabel}'),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => ProductPage(product: product),
-          ),
-        ),
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      leading: CircleAvatar(child: Icon(product.icon)),
+      title: Text(sale.rule),
+      subtitle: Text('${product.name} · ${sale.remainingLabel}'),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ProductPage(product: product)),
       ),
     );
   }
@@ -100,14 +121,14 @@ class ToolboxPage extends StatelessWidget {
   const ToolboxPage({super.key});
   @override
   Widget build(BuildContext context) => DetailScaffold(
-    title: '工具箱',
+    title: UiStrings.of(context)!.tools,
     child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Card(
           child: ListTile(
             leading: const Icon(Icons.calendar_month_rounded),
-            title: const Text('课程表'),
+            title: Text(UiStrings.of(context)!.classSchedule),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.of(
               context,
@@ -117,7 +138,7 @@ class ToolboxPage extends StatelessWidget {
         Card(
           child: ListTile(
             leading: const Icon(Icons.event_note_rounded),
-            title: const Text('校历'),
+            title: Text(UiStrings.of(context)!.academicCalendar),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const CalendarPage()),
@@ -127,13 +148,33 @@ class ToolboxPage extends StatelessWidget {
         Card(
           child: ListTile(
             leading: const Icon(Icons.storefront_rounded),
-            title: const Text('校园商户'),
+            title: Text(UiStrings.of(context)!.campusMerchants),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.of(
               context,
             ).push(MaterialPageRoute<void>(builder: (_) => const ShopsPage())),
           ),
         ),
+        const SizedBox(height: 16),
+        for (final item in [
+          (Icons.wc_rounded, UiStrings.of(context)!.findTheNearestRestroom),
+          (Icons.directions_run_rounded, UiStrings.of(context)!.errands),
+          (
+            Icons.inventory_2_outlined,
+            UiStrings.of(context)!.deliveriesAndTakeout,
+          ),
+          (
+            Icons.medical_services_outlined,
+            UiStrings.of(context)!.medicalSupplies,
+          ),
+          (Icons.shopping_bag_outlined, UiStrings.of(context)!.personalCare),
+        ])
+          ListTile(
+            enabled: false,
+            leading: Icon(item.$1),
+            title: Text(item.$2),
+            subtitle: Text(UiStrings.of(context)!.comingSoon),
+          ),
       ],
     ),
   );
@@ -143,10 +184,14 @@ class ShopsPage extends StatelessWidget {
   const ShopsPage({super.key});
   @override
   Widget build(BuildContext context) => DetailScaffold(
-    title: '校园商户',
+    title: UiStrings.of(context)!.campusMerchants,
     child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Padding(
+          padding: EdgeInsets.only(bottom: 12),
+          child: Text(UiStrings.of(context)!.demoMerchants),
+        ),
         for (final shop in DemoData.shops)
           Card(
             margin: const EdgeInsets.only(bottom: 12),
@@ -194,12 +239,20 @@ class ShopPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(shop.address),
+                  const SizedBox(height: 8),
+                  Text(
+                    UiStrings.of(context)!.demoMerchants,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 20),
-          Text('商品', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            UiStrings.of(context)!.products,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 8),
           for (final product in products)
             Card(
@@ -207,7 +260,7 @@ class ShopPage extends StatelessWidget {
                 leading: CircleAvatar(child: Icon(product.icon)),
                 title: Text(product.name),
                 subtitle: Text(product.introduction),
-                trailing: Text('¥${product.price.toStringAsFixed(0)}'),
+                trailing: Text(formatDemoPrice(product.price)),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => ProductPage(product: product),
@@ -227,7 +280,9 @@ class ProductPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shop = DemoData.shops.firstWhere((s) => s.id == product.shopId);
-    final sales = DemoData.promotions.where((s) => s.productId == product.id);
+    final sales = DemoData.promotions.where(
+      (s) => s.productId == product.id && s.isActive,
+    );
     return DetailScaffold(
       title: product.name,
       child: ListView(
@@ -245,12 +300,17 @@ class ProductPage extends StatelessWidget {
           Text(product.name, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 6),
           Text(
-            '¥${product.price.toStringAsFixed(2)}',
+            formatDemoPrice(product.price, fractionDigits: 2),
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(color: Theme.of(context).colorScheme.primary),
           ),
           const SizedBox(height: 16),
           Text(product.introduction),
+          const SizedBox(height: 8),
+          Text(
+            UiStrings.of(context)!.demoProducts,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
           const SizedBox(height: 14),
           for (final sale in sales)
             Chip(

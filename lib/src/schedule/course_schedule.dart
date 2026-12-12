@@ -1,17 +1,23 @@
+import 'package:intl/intl.dart';
+
+import '../../l10n/ui_strings.dart';
+
 import '../demo_data.dart';
 
 DateTime dayOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 DateTime dayOffset(DateTime date, int days) =>
     DateTime(date.year, date.month, date.day + days);
-String weekdayLabel(DateTime day) => '一二三四五六日'[day.weekday - 1];
-String dateLabel(DateTime day) => '${day.year}年${day.month}月${day.day}日';
+String weekdayLabel(DateTime day) => DateFormat.E(intlUiLocale).format(day);
+String dateLabel(DateTime day) => DateFormat.yMMMd(intlUiLocale).format(day);
+String shortDateLabel(DateTime day) => DateFormat.MMMd(intlUiLocale).format(day);
+String monthLabel(DateTime day) => DateFormat.yMMMM(intlUiLocale).format(day);
 String minuteLabel(int value) =>
     '${(value ~/ 60).toString().padLeft(2, '0')}:${(value % 60).toString().padLeft(2, '0')}';
 
 /// One source for the dashboard, map status and expanded schedule.
 class CourseSchedule {
   const CourseSchedule(this.courses);
-  static final demo = CourseSchedule(DemoData.courses);
+  static CourseSchedule get demo => CourseSchedule(DemoData.courses);
   final List<CampusCourse> courses;
 
   List<CampusCourse> on(DateTime date) =>
@@ -76,12 +82,12 @@ class CourseDayInsights {
   late final bool morningFree, afternoonFree, eveningStudy;
   late final int napMinutes;
   List<String> get labels => [
-    if (earlyHour != null) '早$earlyHour',
-    if (morningFree) '上午空闲',
-    if (afternoonFree) '下午空闲',
-    if (eveningStudy) '晚自习',
+    if (earlyHour != null) uiStrings.aMClass((earlyHour).toString()),
+    if (morningFree) uiStrings.freeMorning,
+    if (afternoonFree) uiStrings.freeAfternoon,
+    if (eveningStudy) uiStrings.eveningStudy,
     if (napMinutes >= 30)
-      '午休 ${napMinutes ~/ 60 > 0 ? '${napMinutes ~/ 60}小时' : ''}${napMinutes % 60 > 0 ? '${napMinutes % 60}分钟' : ''}',
+      uiStrings.lunchBreak((napMinutes ~/ 60 > 0 ? uiStrings.hoursDuration((napMinutes ~/ 60).toString()) : '').toString(), (napMinutes % 60 > 0 ? uiStrings.minutesDuration((napMinutes % 60).toString()) : '').toString()),
   ];
 }
 
@@ -152,7 +158,7 @@ String exportCourseCalendar(
       'DTEND:${stamp(c.endOn(event.day))}',
       'SUMMARY:${escape(c.title)}',
       'LOCATION:${escape(c.location)}',
-      'DESCRIPTION:${escape('本地演示课表 · ${c.teacher}')}',
+      'DESCRIPTION:${escape(uiStrings.demoClassSchedule((c.teacher).toString()))}',
       'END:VEVENT',
     ]);
   }

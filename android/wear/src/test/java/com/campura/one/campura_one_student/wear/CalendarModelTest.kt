@@ -47,7 +47,7 @@ class CalendarModelTest {
             END:VCALENDAR
         """.trimIndent()
         val item = IcsCalendar.parse(ics, CalendarKind.SCHOOL, zone).single()
-        assertEquals("10月1日 – 10月3日 · 全天", eventRange(item))
+        assertEquals("10月1日 – 10月3日 · 全天", eventRange(item, java.util.Locale.SIMPLIFIED_CHINESE, "全天"))
         assertEquals(1, IcsCalendar.eventsOn(listOf(item), LocalDate.of(2026, 10, 3)).size)
         assertTrue(IcsCalendar.eventsOn(listOf(item), LocalDate.of(2026, 10, 4)).isEmpty())
         assertEquals(1, IcsCalendar.agenda(listOf(item), LocalDate.of(2026, 10, 3)).size)

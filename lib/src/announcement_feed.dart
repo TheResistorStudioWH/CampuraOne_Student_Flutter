@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../l10n/ui_strings.dart';
 import 'demo_data.dart';
 
 /// SQL timestamps are Asia/Shanghai; timestamps with an offset keep that offset.

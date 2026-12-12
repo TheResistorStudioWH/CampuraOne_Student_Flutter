@@ -1,0 +1,431 @@
+{
+  "@@locale": "en",
+  "schoolServerSetupRequired": "School server setup required",
+  "setCampuraApiBaseUrlIn": "Set CAMPURA_API_BASE_URL in the build configuration to the school’s HTTPS origin.",
+  "recentPromotions": "Recent promotions",
+  "refreshSuggestions": "Refresh suggestions",
+  "randomPicks": "Random picks",
+  "trending": "Trending",
+  "demoRankingByEndDate": "Demo ranking by end date",
+  "noActiveDemoPromotions": "No active demo promotions",
+  "tools": "Tools",
+  "classSchedule": "Class schedule",
+  "academicCalendar": "Academic calendar",
+  "campusMerchants": "Campus merchants",
+  "findTheNearestRestroom": "Find the nearest restroom",
+  "errands": "Errands",
+  "deliveriesAndTakeout": "Deliveries and takeout",
+  "medicalSupplies": "Medical supplies",
+  "personalCare": "Personal care",
+  "comingSoon": "Coming soon",
+  "demoMerchants": "Demo merchants",
+  "products": "Products",
+  "demoProducts": "Demo products",
+  "noExpiration": "No expiration",
+  "fromNow": "From now",
+  "noEndDate": "No end date",
+  "ended": "Ended",
+  "endingSoon": "Ending soon",
+  "hourLeftOtherHoursLeft": "{value1, plural, one{{value1} hour left} other{{value1} hours left}}",
+  "@hourLeftOtherHoursLeft": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "dayLeftOtherDaysLeft": "{value1, plural, one{{value1} day left} other{{value1} days left}}",
+  "@dayLeftOtherDaysLeft": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "couldNotLoadAnnouncements": "Could not load announcements",
+  "campusAnnouncements": "Campus announcements",
+  "noNewShortAnnouncements": "No new short announcements",
+  "collapse": "Collapse",
+  "readMore": "Read more",
+  "openShortAnnouncements": "Open short announcements",
+  "announcement": "{value1} announcement",
+  "@announcement": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "thisAnnouncementIsNoLongerActive": "This announcement is no longer active.",
+  "shortAnnouncements": "Short announcements",
+  "all": "All",
+  "urgent": "Urgent",
+  "general": "General",
+  "noShortAnnouncements": "No short announcements",
+  "importantAnnouncements": "Important announcements",
+  "noImportantAnnouncements": "No important announcements",
+  "notificationSettings": "{value1} · Notification settings",
+  "@notificationSettings": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPreferenceIsSavedTileNotifications": "Your preference is saved. Tile notifications are coming soon.",
+  "tileSettings": "Tile settings",
+  "adImageStack": "Ad image stack",
+  "imageOf": "Image {value1} of {value2}",
+  "@imageOf": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "String"
+      }
+    }
+  },
+  "viewOneImage": "View one image",
+  "viewAllImages": "View all images",
+  "demoAdImages": "Demo ad images",
+  "campusSearch": "Campus search",
+  "searchPromotionsProductsAndMerchants": "Search promotions, products, and merchants",
+  "clear": "Clear",
+  "searchScope": "Search scope: {value1}",
+  "@searchScope": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "noMatchingDemoResults": "No matching demo results",
+  "searchResults": "Search results",
+  "liveSuggestions": "Live suggestions",
+  "demoSearch": "Demo search",
+  "enterAKeywordToFindCampus": "Enter a keyword to find campus merchants and products",
+  "recentSearches": "Recent searches",
+  "deleteSearchFromHistory": "Delete search from history",
+  "goodNight": "Good night",
+  "goodMorning": "Good morning",
+  "goodMorning2": "Good morning!",
+  "goodMorning3": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodAfternoon2": "Good afternoon",
+  "goodEvening": "Good evening",
+  "profile": "Profile",
+  "studentDisplayName": "{value1}",
+  "@studentDisplayName": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "lightRain": "{value1}° · Light rain",
+  "@lightRain": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "todayAndHighlights": "Today and highlights",
+  "demoMode": "Demo mode",
+  "demoModeSampleStudentClassesAnnouncements": "Demo mode · Sample student, classes, announcements, weather, and campus content",
+  "backToTop": "Back to top",
+  "classSchedule2": "Class schedule",
+  "tmrw": "Tmrw",
+  "today": "Today",
+  "noClassesOnThisDay": "No classes on this day",
+  "moreClassOtherMoreClasses": "{value1, plural, one{{value1} more class} other{{value1} more classes}}",
+  "@moreClassOtherMoreClasses": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "search": "Search",
+  "merchants": "Merchants",
+  "promotions": "Promotions",
+  "more": "More",
+  "resetCalendarDate": "Reset calendar date",
+  "random": "Random",
+  "couldNotGetYourLocationTry": "Could not get your location. Try again later.",
+  "locationServicesAreOff": "Location services are off.",
+  "allowLocationAccessInSystemSettings": "Allow location access in system settings.",
+  "showUtilities": "Show utilities",
+  "demo": "{value1} · {value2} · Demo",
+  "@demo": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyCheckIn": "Safety check-in",
+  "centerOnCurrentLocation": "Center on current location",
+  "currentLocation": "Current location",
+  "couldNotGetYourLocation": "Could not get your location",
+  "locationAccuracyM": "Location accuracy: ±{value1} m",
+  "@locationAccuracyM": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "theFirstLocationFixMayTake": "The first location fix may take a few seconds.",
+  "inMinuteOtherInMinutes": "{value1, plural, one{In {value1} minute} other{In {value1} minutes}}",
+  "@inMinuteOtherInMinutes": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "inHourOtherInHours": "{value1, plural, one{In {value1} hour} other{In {value1} hours}}",
+  "@inHourOtherInHours": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "demoClassroomCampusDataIsRequired": "Demo classroom. Campus data is required for real classrooms and routes.",
+  "comingSoon2": "Coming soon",
+  "gotIt": "Got it",
+  "utilities": "Utilities",
+  "hideUtilities": "Hide utilities",
+  "recommendations": "Recommendations",
+  "lastOrder": "Last order",
+  "cart": "Cart",
+  "amapSetupRequired": "AMap setup required",
+  "beforeUsingAmap": "Before using AMap",
+  "amapProvidesMapsAndLocationServices": "AMap provides maps and location services and receives device, network, and location information when used. Read the AMap Privacy Policy before continuing. Your consent is required to initialize the map and request location access.",
+  "agreeAndOpenMap": "Agree and open map",
+  "readTheAmapPrivacyPolicy": "Read the AMap Privacy Policy",
+  "summaryUnavailableDemoAnnouncements": "Summary unavailable · Demo announcements",
+  "summaryUnavailable": "Summary unavailable",
+  "xiaoyu": "Xiaoyu",
+  "campuraDemoCampus": "Campura Demo Campus",
+  "wuhanJiangxia": "Wuhan · Jiangxia",
+  "welcomeToTheCampuraOneAndroid": "Welcome to the Campura One Android demo. School announcements appear here.",
+  "urgentAnnouncementsAppearFirstHere": "Urgent announcements appear first here.",
+  "collegeEnglish": "College English",
+  "academicBuildingA203": "Academic Building A203",
+  "instructorChen": "Instructor Chen",
+  "advancedMathematics": "Advanced Mathematics",
+  "academicBuildingB101": "Academic Building B101",
+  "instructorLi": "Instructor Li",
+  "introductionToProgramming": "Introduction to Programming",
+  "trainingBuilding": "Training Building 402",
+  "instructorWang": "Instructor Wang",
+  "physicalEducation": "Physical Education",
+  "sportsField": "Sports field",
+  "instructorZhao": "Instructor Zhao",
+  "linearAlgebra": "Linear Algebra",
+  "academicBuildingA305": "Academic Building A305",
+  "instructorLiu": "Instructor Liu",
+  "ethicsAndLaw": "Ethics and Law",
+  "academicBuildingC202": "Academic Building C202",
+  "instructorZhou": "Instructor Zhou",
+  "introductionToComputing": "Introduction to Computing",
+  "trainingBuilding2": "Training Building 301",
+  "instructorSun": "Instructor Sun",
+  "classMeeting": "Class meeting",
+  "academicAdviser": "Academic adviser",
+  "openingWeek": "Opening week",
+  "termSchedule": "Term schedule",
+  "campusClubFair": "Campus club fair",
+  "campusEvents": "Campus events",
+  "midtermCourseFeedback": "Midterm course feedback",
+  "academicEvents": "Academic events",
+  "winterSportsMeet": "Winter sports meet",
+  "lakesideCoffee": "Lakeside Coffee",
+  "studentServicesAreaFirstFloor": "Student Services Area · First floor",
+  "coffeeAndLightMeals": "Coffee and light meals",
+  "campusBookshop": "Campus Bookshop",
+  "libraryFirstFloor": "Library · First floor",
+  "booksAndStationery": "Books and stationery",
+  "diningHall": "Dining Hall 1",
+  "eastSideOfTheCentralPlaza": "East side of the central plaza",
+  "foodAndDrinks": "Food and drinks",
+  "latte": "Latte",
+  "freshCoffeeHotOrIced": "Fresh coffee, hot or iced",
+  "chickenSandwich": "Chicken sandwich",
+  "lightLunch": "Light lunch",
+  "classNotebook": "Class notebook",
+  "a5GridNotebook": "A5 grid notebook",
+  "lunchCombo": "Lunch combo",
+  "mainDishWithASide": "Main dish with a side",
+  "secondCoffeeHalfPrice": "Second coffee half price",
+  "todaySPicks": "Today’s picks",
+  "lunchComboDeal": "Lunch combo deal",
+  "diningHallOffer": "Dining hall offer",
+  "backToSchoolStationeryBundle": "Back-to-school stationery bundle",
+  "important": "Important",
+  "noEndDateDemo": "No end date · Demo",
+  "endingSoonDemo": "Ending soon · Demo",
+  "dayLeftDemoOtherDaysLeft": "{value1, plural, one{{value1} day left · Demo} other{{value1} days left · Demo}}",
+  "@dayLeftDemoOtherDaysLeft": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "noAcademicEventsOnThisDay": "No academic events on this day",
+  "moreEventOtherMoreEvents": "{value1, plural, one{{value1} more event} other{{value1} more events}}",
+  "@moreEventOtherMoreEvents": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "viewTermEventsDemoCalendar": "View term events · Demo calendar",
+  "chooseACalendarDate": "Choose a calendar date",
+  "today2": "Today",
+  "eventsOnThisDay": "Events on this day",
+  "aMClass": "{value1} a.m. class",
+  "@aMClass": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "freeMorning": "Free morning",
+  "freeAfternoon": "Free afternoon",
+  "eveningStudy": "Evening study",
+  "lunchBreak": "Lunch break {value1}{value2}",
+  "@lunchBreak": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursDuration": "{value1} hr ",
+  "@hoursDuration": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesDuration": "{value1} min",
+  "@minutesDuration": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "demoClassSchedule": "Demo class schedule · {value1}",
+  "@demoClassSchedule": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "demoScheduleThisWeek": "demo-schedule-this-week",
+  "demoScheduleThisDay": "demo-schedule-this-day",
+  "noAppCanShareThisCalendar": "No app can share this calendar file.",
+  "calendarExportRequiresAndroid": "Calendar export requires Android.",
+  "noCalendarAppIsAvailableTo": "No calendar app is available to add this class.",
+  "addingACalendarEventRequiresAndroid": "Adding a calendar event requires Android.",
+  "addToDeviceCalendar": "Add to device calendar",
+  "closeClassSchedule": "Close class schedule",
+  "chooseAScheduleDate": "Choose a schedule date",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "thisWeekSSchedule": "This week’s schedule",
+  "selectedWeekSSchedule": "Selected week’s schedule",
+  "exportThisWeekSClasses": "Export this week’s classes",
+  "todaySClasses": "Today’s classes",
+  "selectedDaySClasses": "Selected day’s classes",
+  "exportThisDaySClasses": "Export this day’s classes",
+  "noClassesOnThisDay2": "No classes on this day",
+  "scheduleDateRail": "Schedule date rail",
+  "demoStudentSignInIsUnavailable": "Demo student · Sign-in is unavailable",
+  "schoolAndStudentProfilesWillBe": "School and student profiles will be available after sign-in is enabled.",
+  "useSystemColors": "Use system colors",
+  "androidAndLaterUseColorsFrom": "Android 12 and later use colors from your wallpaper",
+  "demoMode2": "Demo mode",
+  "classesAnnouncementsMerchantsAndCalendarEvents": "Classes, announcements, merchants, and calendar events are local samples.",
+  "home": "Home",
+  "map": "Map",
+  "campuraOne": "Campura One",
+  "openingDemo": "Opening demo…",
+  "demoNotice": "Demo announcement",
+  "demoNoticeDated": "Demo announcement · {date}",
+  "@demoNoticeDated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "demoImportantNoticeBody": "## Important demo announcement\n\nThis week’s campus events have been updated. Check the academic calendar for times.",
+  "demoLibraryNoticeBody": "## Library hours · Demo\n\n- Keep study areas quiet.\n- Check official school announcements for borrowing hours.\n\n**This is a demo announcement.**",
+  "smartSearch": "Smart search",
+  "allContent": "All content",
+  "searchProducts": "Products",
+  "searchMerchants": "Merchants",
+  "backToToday": "Back to today",
+  "previousDay": "Previous day",
+  "nextDay": "Next day",
+  "dateEventCount": "{date} · {count, plural, one{{count} event} other{{count} events}}",
+  "@dateEventCount": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "amapMissingKey": "AMap is unavailable in this build. You can still browse demo merchants and products.",
+  "browseCampusMerchants": "Browse campus merchants",
+  "notificationsOff": "Turn off notifications",
+  "notificationsOffHelp": "Stop notifications from this tile",
+  "muteToday": "Mute for today",
+  "muteTodayHelp": "Resume tomorrow",
+  "muteWeek": "Mute for a week",
+  "muteWeekHelp": "Resume after seven days",
+  "notificationsOn": "On",
+  "notificationsOnHelp": "Receive notifications from this tile",
+  "findingYourLocation": "Finding your location…",
+  "demoDaySummary": "{weekday} · {count, plural, one{1 class} other{{count} classes}} · Demo schedule",
+  "@demoDaySummary": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classCount": "{count, plural, one{{count} class} other{{count} classes}}",
+  "@classCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "demoScheduleBadge": "Demo class schedule"
+}

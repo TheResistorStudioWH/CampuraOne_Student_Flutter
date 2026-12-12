@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:campura_one_student/l10n/ui_strings.dart';
 import 'package:campura_one_student/src/demo_data.dart';
 import 'package:campura_one_student/src/schedule/course_schedule.dart';
 import 'package:campura_one_student/src/widgets/tile_settings.dart';
@@ -42,7 +43,10 @@ void main() {
         CourseDayInsights([course(660, 900), course(840, 950)]).napMinutes,
         0,
       );
-      expect(CourseDayInsights([]).labels, ['上午空闲', '下午空闲']);
+      expect(CourseDayInsights([]).labels, [
+        uiStrings.freeMorning,
+        uiStrings.freeAfternoon,
+      ]);
       expect(CourseDayInsights([course(720, 780)]).afternoonFree, true);
       expect(CourseDayInsights([course(1020, 1080)]).eveningStudy, false);
     },

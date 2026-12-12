@@ -1,7 +1,8 @@
+import 'l10n/ui_strings.dart';
+
 import 'package:animations/animations.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'src/app_shell.dart';
 import 'src/school_configuration_error.dart';
@@ -29,15 +30,11 @@ class CampuraApp extends StatelessWidget {
       final light = lightDynamic?.harmonized() ?? _fallbackLight;
       final dark = darkDynamic?.harmonized() ?? _fallbackDark;
       return MaterialApp(
-        title: 'Campura One · 域校屿',
+        onGenerateTitle: (context) => UiStrings.of(context)!.campuraOne,
         debugShowCheckedModeBanner: false,
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localeListResolutionCallback: resolveUiLocale,
+        supportedLocales: UiStrings.supportedLocales,
+        localizationsDelegates: UiStrings.localizationsDelegates,
         themeMode: ThemeMode.system,
         theme: _theme(light),
         darkTheme: _theme(dark),
@@ -131,7 +128,7 @@ class _StartupGateState extends State<_StartupGate> {
                     Positioned(
                       bottom: 36,
                       child: Text(
-                        '正在进入演示',
+                        UiStrings.of(context)!.openingDemo,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: colors.onSurfaceVariant),
                       ),

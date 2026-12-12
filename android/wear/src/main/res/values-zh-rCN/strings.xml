@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">域校屿</string>
+    <string name="school_setup_required">学校服务器尚未配置</string>
+    <string name="school_setup_help">请在构建配置中设置学校 HTTPS 根地址和手表专用账号。</string>
+    <string name="event_updated">事项已更新</string>
+    <string name="class_schedule">课表</string>
+    <string name="academic_calendar">校历</string>
+    <string name="mode_list">列表</string>
+    <string name="mode_day">日</string>
+    <string name="mode_week">周总览</string>
+    <string name="mode_month">月</string>
+    <string name="updating">正在更新</string>
+    <string name="no_events_today">今天没有安排</string>
+    <string name="display_mode">显示方式 · %1$s</string>
+    <string name="updating_kind">正在更新%1$s</string>
+    <string name="retry">重试</string>
+    <string name="showing_cached">暂未更新 · 显示上次内容</string>
+    <string name="no_classes">没有课程</string>
+    <string name="today">今天</string>
+    <string name="all_day">全天</string>
+    <string name="previous_month">上个月</string>
+    <string name="previous_week">上一周</string>
+    <string name="previous_day">前一天</string>
+    <string name="next_month">下个月</string>
+    <string name="next_week">下一周</string>
+    <string name="next_day">后一天</string>
+    <string name="choose_date_label">选择日期，%1$s</string>
+    <string name="choose_date">选择日期</string>
+    <string name="no_events">暂无安排</string>
+    <string name="no_events_on_day">这一天没有安排</string>
+    <string name="display_options">显示选项</string>
+    <string name="refresh">刷新</string>
+    <string name="updated_at">更新于 %1$s</string>
+    <string name="account_unavailable">暂时无法获取账户信息，请重试</string>
+    <string name="calendar_unavailable">暂时无法获取安排，请稍后重试</string>
+    <string name="calendar_invalid">无法读取返回的日程，请重试</string>
+    <string name="watch_not_configured">手表尚未配置学校服务器和专用账号，请联系学校信息中心。</string>
+    <string name="connection_failed">暂时无法连接，请稍后重试</string>
+    <string name="untitled_event">校历事项</string>
+    <plurals name="today_events">
+        <item quantity="other">今天 %1$d 项安排</item>
+    </plurals>
+    <plurals name="day_accessibility">
+        <item quantity="other">%1$s，%2$d项安排</item>
+    </plurals>
+    <plurals name="first_class">
+        <item quantity="other">%1$d 节 · %2$s 起</item>
+    </plurals>
+</resources>

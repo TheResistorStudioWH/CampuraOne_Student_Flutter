@@ -1,97 +1,101 @@
+import '../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 
 /// Demo content is deliberately separate from the PHP API contract.
 /// No student identity or private campus data is inferred from this fixture.
 class DemoData {
   DemoData._();
-  static const studentName = '小屿';
-  static const schoolName = '域校屿示例校园';
-  static const weatherPlace = '武汉 · 江夏';
+  static String get studentName => uiStrings.xiaoyu;
+  static String get schoolName => uiStrings.campuraDemoCampus;
+  static String get weatherPlace => uiStrings.wuhanJiangxia;
   static const weatherTemperature = 24;
 
-  static final announcements = <CampusAnnouncement>[
-    CampusAnnouncement(1, '## 演示重要通知\n\n本周校园活动安排已更新，请留意校历中的活动时间。', 2),
+  static List<CampusAnnouncement> get announcements => <CampusAnnouncement>[
+    CampusAnnouncement(1, uiStrings.demoImportantNoticeBody, 2),
     CampusAnnouncement(
       4,
-      '## 图书馆开放安排 · 演示\n\n- 自习区请保持安静\n- 借阅时间请以学校正式通知为准\n\n**这是本地示例，不是正式公告。**',
+      uiStrings.demoLibraryNoticeBody,
       2,
     ),
-    CampusAnnouncement(2, '欢迎使用域校屿 Android 演示版。这里显示学校通知。', 0),
-    CampusAnnouncement(3, '如遇紧急通知，将在这里优先展示。', 1),
+    CampusAnnouncement(2, uiStrings.welcomeToTheCampuraOneAndroid, 0),
+    CampusAnnouncement(3, uiStrings.urgentAnnouncementsAppearFirstHere, 1),
   ];
 
-  static final courses = <CampusCourse>[
-    const CampusCourse('大学英语', 1, 8, 0, 9, 35, '教学楼 A203', '陈老师'),
-    const CampusCourse('高等数学', 1, 10, 0, 11, 35, '教学楼 B101', '李老师'),
-    const CampusCourse('程序设计基础', 2, 8, 0, 9, 35, '实训楼 402', '王老师'),
-    const CampusCourse('体育', 2, 15, 0, 16, 35, '体育场', '赵老师'),
-    const CampusCourse('线性代数', 3, 10, 0, 11, 35, '教学楼 A305', '刘老师'),
-    const CampusCourse('思想道德与法治', 4, 8, 0, 9, 35, '教学楼 C202', '周老师'),
-    const CampusCourse('计算机导论', 4, 14, 0, 15, 35, '实训楼 301', '孙老师'),
-    const CampusCourse('班会', 5, 16, 0, 17, 0, '教学楼 A203', '辅导员'),
+  static List<CampusCourse> get courses => <CampusCourse>[
+     CampusCourse(uiStrings.collegeEnglish, 1, 8, 0, 9, 35, uiStrings.academicBuildingA203, uiStrings.instructorChen),
+     CampusCourse(uiStrings.advancedMathematics, 1, 10, 0, 11, 35, uiStrings.academicBuildingB101, uiStrings.instructorLi),
+     CampusCourse(uiStrings.introductionToProgramming, 2, 8, 0, 9, 35, uiStrings.trainingBuilding, uiStrings.instructorWang),
+     CampusCourse(uiStrings.physicalEducation, 2, 15, 0, 16, 35, uiStrings.sportsField, uiStrings.instructorZhao),
+     CampusCourse(uiStrings.linearAlgebra, 3, 10, 0, 11, 35, uiStrings.academicBuildingA305, uiStrings.instructorLiu),
+     CampusCourse(uiStrings.ethicsAndLaw, 4, 8, 0, 9, 35, uiStrings.academicBuildingC202, uiStrings.instructorZhou),
+     CampusCourse(uiStrings.introductionToComputing, 4, 14, 0, 15, 35, uiStrings.trainingBuilding2, uiStrings.instructorSun),
+     CampusCourse(uiStrings.classMeeting, 5, 16, 0, 17, 0, uiStrings.academicBuildingA203, uiStrings.academicAdviser),
   ];
 
-  static final calendarEvents = <CampusCalendarEvent>[
+  static List<CampusCalendarEvent> get calendarEvents => <CampusCalendarEvent>[
     CampusCalendarEvent(
-      '开学周',
+      uiStrings.openingWeek,
       DateTime(2026, 9, 1),
       DateTime(2026, 9, 7),
-      '学期安排',
+      uiStrings.termSchedule,
     ),
     CampusCalendarEvent(
-      '校内社团展示',
+      uiStrings.campusClubFair,
       DateTime(2026, 10, 16),
       DateTime(2026, 10, 16),
-      '校园活动',
+      uiStrings.campusEvents,
     ),
     CampusCalendarEvent(
-      '期中教学反馈',
+      uiStrings.midtermCourseFeedback,
       DateTime(2026, 11, 9),
       DateTime(2026, 11, 13),
-      '教学安排',
+      uiStrings.academicEvents,
     ),
     CampusCalendarEvent(
-      '冬季运动会',
+      uiStrings.winterSportsMeet,
       DateTime(2026, 12, 5),
       DateTime(2026, 12, 5),
-      '校园活动',
+      uiStrings.campusEvents,
     ),
   ];
 
-  static const shops = <CampusShop>[
-    CampusShop(1, '湖畔咖啡', '生活服务区 · 1 楼', '咖啡与轻食', Icons.local_cafe_rounded),
-    CampusShop(2, '校园书屋', '图书馆 · 1 楼', '书籍与文具', Icons.menu_book_rounded),
-    CampusShop(3, '一号食堂', '中心广场东侧', '餐饮', Icons.restaurant_rounded),
+  static List<CampusShop> get shops => <CampusShop>[
+    CampusShop(1, uiStrings.lakesideCoffee, uiStrings.studentServicesAreaFirstFloor, uiStrings.coffeeAndLightMeals, Icons.local_cafe_rounded),
+    CampusShop(2, uiStrings.campusBookshop, uiStrings.libraryFirstFloor, uiStrings.booksAndStationery, Icons.menu_book_rounded),
+    CampusShop(3, uiStrings.diningHall, uiStrings.eastSideOfTheCentralPlaza, uiStrings.foodAndDrinks, Icons.restaurant_rounded),
   ];
 
-  static const products = <CampusProduct>[
-    CampusProduct(101, 1, '拿铁咖啡', 16, '现磨咖啡，冷热可选', Icons.coffee_rounded),
-    CampusProduct(102, 1, '鸡肉三明治', 18, '轻食午餐', Icons.lunch_dining_rounded),
-    CampusProduct(103, 2, '课堂笔记本', 8, 'A5 方格笔记本', Icons.edit_note_rounded),
-    CampusProduct(104, 3, '午餐套餐', 22, '主食与配菜组合', Icons.ramen_dining_rounded),
+  static List<CampusProduct> get products => <CampusProduct>[
+    CampusProduct(101, 1, uiStrings.latte, 16, uiStrings.freshCoffeeHotOrIced, Icons.coffee_rounded),
+    CampusProduct(102, 1, uiStrings.chickenSandwich, 18, uiStrings.lightLunch, Icons.lunch_dining_rounded),
+    CampusProduct(103, 2, uiStrings.classNotebook, 8, uiStrings.a5GridNotebook, Icons.edit_note_rounded),
+    CampusProduct(104, 3, uiStrings.lunchCombo, 22, uiStrings.mainDishWithASide, Icons.ramen_dining_rounded),
   ];
 
-  static final promotions = <CampusPromotion>[
+  static final _promotionEpoch = DateTime.now();
+
+  static List<CampusPromotion> get promotions => <CampusPromotion>[
     CampusPromotion(
       201,
       101,
-      '咖啡第二杯半价',
-      '今日精选',
-      endTime: DateTime.now().add(const Duration(hours: 8)),
+      uiStrings.secondCoffeeHalfPrice,
+      uiStrings.todaySPicks,
+      endTime: _promotionEpoch.add(const Duration(hours: 8)),
     ),
     CampusPromotion(
       202,
       104,
-      '午餐套餐优惠',
-      '食堂活动',
-      endTime: DateTime.now().add(const Duration(days: 3)),
+      uiStrings.lunchComboDeal,
+      uiStrings.diningHallOffer,
+      endTime: _promotionEpoch.add(const Duration(days: 3)),
     ),
     CampusPromotion(
       203,
       103,
-      '开学文具组合价',
-      '校园书屋',
-      endTime: DateTime.now().add(const Duration(days: 14)),
+      uiStrings.backToSchoolStationeryBundle,
+      uiStrings.campusBookshop,
+      endTime: _promotionEpoch.add(const Duration(days: 14)),
     ),
   ];
 
@@ -134,9 +138,9 @@ class CampusAnnouncement {
   /// 0 daily, 1 emergency, 2 important Markdown, matching the Server.
   final int type;
   String get category => switch (type) {
-    1 => '紧急',
-    2 => '重要',
-    _ => '日常',
+    1 => uiStrings.urgent,
+    2 => uiStrings.important,
+    _ => uiStrings.general,
   };
 }
 
@@ -220,12 +224,12 @@ class CampusPromotion {
   final DateTime? endTime;
   bool get isActive => endTime == null || !DateTime.now().isAfter(endTime!);
   String get remainingLabel {
-    if (endTime == null) return '长期有效 · 演示';
+    if (endTime == null) return uiStrings.noEndDateDemo;
     final remaining = endTime!.difference(DateTime.now());
-    if (remaining.isNegative) return '已结束';
+    if (remaining.isNegative) return uiStrings.ended;
     return remaining.inHours < 24
-        ? '即将结束 · 演示'
-        : '剩余 ${(remaining.inHours / 24).ceil()} 天 · 演示';
+        ? uiStrings.endingSoonDemo
+        : uiStrings.dayLeftDemoOtherDaysLeft((remaining.inHours / 24).ceil());
   }
 
   final int id;
@@ -235,13 +239,19 @@ class CampusPromotion {
 }
 
 enum SearchMode {
-  smart('智能全局', 'smart'),
-  all('全局', 'all'),
-  product('按商品', 'product'),
-  shop('按商户', 'shop');
+  smart('smart'),
+  all('all'),
+  product('product'),
+  shop('shop');
 
-  const SearchMode(this.title, this.apiValue);
-  final String title;
+  const SearchMode(this.apiValue);
+
+  String get title => switch (this) {
+    smart => uiStrings.smartSearch,
+    all => uiStrings.allContent,
+    product => uiStrings.searchProducts,
+    shop => uiStrings.searchMerchants,
+  };
   final String apiValue;
 }
 
@@ -292,7 +302,7 @@ List<SearchHit> searchDemo(String query, SearchMode mode) {
             'product',
             product.id,
             product.name,
-            '¥${product.price.toStringAsFixed(0)} · ${product.introduction}',
+            '${formatDemoPrice(product.price)} · ${product.introduction}',
             product.icon,
           ),
         );

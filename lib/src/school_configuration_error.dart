@@ -1,3 +1,5 @@
+import '../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 
 class SchoolConfigurationError extends StatelessWidget {
@@ -7,7 +9,7 @@ class SchoolConfigurationError extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -15,14 +17,13 @@ class SchoolConfigurationError extends StatelessWidget {
               const Icon(Icons.dns_outlined, size: 56),
               const SizedBox(height: 16),
               Text(
-                '学校服务器尚未配置',
+                UiStrings.of(context)!.schoolServerSetupRequired,
                 style: Theme.of(context).textTheme.titleLarge,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
-              const Text(
-                '请在构建配置中设置 CAMPURA_API_BASE_URL。'
-                '地址必须是仅含 HTTPS 域名的根地址。',
+              Text(
+                UiStrings.of(context)!.setCampuraApiBaseUrlIn,
                 textAlign: TextAlign.center,
               ),
             ],

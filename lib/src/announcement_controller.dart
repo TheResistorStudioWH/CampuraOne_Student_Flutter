@@ -1,3 +1,5 @@
+import '../l10n/ui_strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -48,7 +50,7 @@ class AnnouncementController extends ChangeNotifier
         );
         return end != 0 ? end : b.id.compareTo(a.id);
       });
-  String get summaryLabel => summary ?? (isDemo ? '摘要不可用 · 演示通知' : '摘要不可用');
+  String get summaryLabel => summary ?? (isDemo ? uiStrings.summaryUnavailableDemoAnnouncements : uiStrings.summaryUnavailable);
 
   void start() {
     if (_disposed || _active) return;

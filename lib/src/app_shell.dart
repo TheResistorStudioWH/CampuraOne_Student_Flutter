@@ -1,3 +1,5 @@
+import '../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import 'demo_data.dart';
@@ -39,10 +41,11 @@ class _AppShellState extends State<AppShell> {
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (context) {
       final colors = Theme.of(context).colorScheme;
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -59,34 +62,42 @@ class _AppShellState extends State<AppShell> {
               ),
               const SizedBox(height: 16),
               Text(
-                '${DemoData.studentName}同学',
+                UiStrings.of(context)!
+                    .studentDisplayName((DemoData.studentName).toString()),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 4),
-              const Text('本地演示身份 · 尚未接入登录'),
+              Text(UiStrings.of(context)!.demoStudentSignInIsUnavailable),
               const SizedBox(height: 20),
-              const ListTile(
+              ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.school_rounded),
                 title: Text(DemoData.schoolName),
-                subtitle: Text('学校和学生资料将在登录接入后显示'),
+                subtitle: Text(
+                  UiStrings.of(context)!.schoolAndStudentProfilesWillBe,
+                ),
               ),
               const Divider(),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.palette_rounded),
-                title: const Text('跟随系统配色'),
-                subtitle: const Text('Android 12 及以上使用壁纸动态取色'),
+                title: Text(UiStrings.of(context)!.useSystemColors),
+                subtitle: Text(
+                  UiStrings.of(context)!.androidAndLaterUseColorsFrom,
+                ),
                 trailing: Icon(
                   Icons.check_circle_rounded,
                   color: colors.primary,
                 ),
               ),
-              const ListTile(
+              ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.info_outline_rounded),
-                title: Text('演示模式'),
-                subtitle: Text('课程、通知、商户与校历均为本地示例内容'),
+                title: Text(UiStrings.of(context)!.demoMode2),
+                subtitle: Text(
+                  UiStrings.of(context)!
+                      .classesAnnouncementsMerchantsAndCalendarEvents,
+                ),
               ),
             ],
           ),
@@ -99,7 +110,6 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      extendBody: true,
       body: IndexedStack(
         index: selected,
         children: [
@@ -117,45 +127,53 @@ class _AppShellState extends State<AppShell> {
       ),
       bottomNavigationBar: SafeArea(
         top: false,
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: Material(
-          key: const ValueKey('floating-tab-bar'),
-          elevation: 3,
-          shadowColor: colors.shadow.withValues(alpha: .24),
-          color: colors.surfaceContainerHigh.withValues(alpha: .96),
-          shape: const StadiumBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: NavigationBar(
-            height: 72,
-            backgroundColor: Colors.transparent,
-            indicatorColor: colors.secondaryContainer,
-            selectedIndex: selected,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            onDestinationSelected: (value) {
-              if (value == selected && value == 0 && homeScroll.hasClients) {
-                homeScroll.animateTo(
-                  0,
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOutCubic,
-                );
-              }
-              setState(() {
-                selected = value;
-                if (value == 1) mapVisited = true;
-              });
-            },
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard_rounded),
-                label: '仪表盘',
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Material(
+              key: const ValueKey('floating-tab-bar'),
+              elevation: 1,
+              shadowColor: colors.shadow.withValues(alpha: .24),
+              color: colors.surfaceContainerHigh,
+              shape: const StadiumBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: NavigationBar(
+                height: MediaQuery.sizeOf(context).height < 450 ? 64 : 72,
+                backgroundColor: Colors.transparent,
+                indicatorColor: colors.secondaryContainer,
+                selectedIndex: selected,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                onDestinationSelected: (value) {
+                  if (value == selected &&
+                      value == 0 &&
+                      homeScroll.hasClients) {
+                    homeScroll.animateTo(
+                      0,
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.easeOutCubic,
+                    );
+                  }
+                  setState(() {
+                    selected = value;
+                    if (value == 1) mapVisited = true;
+                  });
+                },
+                destinations: [
+                  NavigationDestination(
+                    icon: Icon(Icons.dashboard_outlined),
+                    selectedIcon: Icon(Icons.dashboard_rounded),
+                    label: UiStrings.of(context)!.home,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.map_outlined),
+                    selectedIcon: Icon(Icons.map_rounded),
+                    label: UiStrings.of(context)!.map,
+                  ),
+                ],
               ),
-              NavigationDestination(
-                icon: Icon(Icons.map_outlined),
-                selectedIcon: Icon(Icons.map_rounded),
-                label: '地图',
-              ),
-            ],
+            ),
           ),
         ),
       ),

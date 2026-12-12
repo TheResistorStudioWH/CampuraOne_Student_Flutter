@@ -1,12 +1,13 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../demo_data.dart';
 import '../schedule/course_schedule.dart';
 import '../widgets/detail_scaffold.dart';
 
-/// Five dates are visible, with a fixed center highlight. Page snapping is native
-/// Flutter physics; vertical gestures remain owned by the dashboard scroll view.
-class CalendarDateWheel extends StatefulWidget {
+/// The dashboard uses fewer days when five legible dates won't fit.
+class CalendarDateWheel extends StatelessWidget {
   const CalendarDateWheel({
     super.key,
     required this.selected,
@@ -15,10 +16,45 @@ class CalendarDateWheel extends StatefulWidget {
   final DateTime selected;
   final ValueChanged<DateTime> onChanged;
   @override
-  State<CalendarDateWheel> createState() => _CalendarDateWheelState();
+  Widget build(BuildContext context) => SizedBox(
+    height: 16 + 4 * MediaQuery.textScalerOf(context).scale(12),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+        final count = constraints.maxWidth >= 5 * 38 * scale ? 5 : 3;
+        // Integral page extents avoid precision drift over decades of dates.
+        final width = (constraints.maxWidth / count).floorToDouble() * count;
+        return Center(
+          child: SizedBox(
+            width: width,
+            child: _DatePages(
+              key: ValueKey(count),
+              count: count,
+              selected: selected,
+              onChanged: onChanged,
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
 
-class _CalendarDateWheelState extends State<CalendarDateWheel> {
+class _DatePages extends StatefulWidget {
+  final int count;
+  const _DatePages({
+    required this.count,
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+  final DateTime selected;
+  final ValueChanged<DateTime> onChanged;
+  @override
+  State<_DatePages> createState() => _CalendarDateWheelState();
+}
+
+class _CalendarDateWheelState extends State<_DatePages> {
   static final epoch = DateTime(2000);
   int index(DateTime d) => DateTime.utc(
     d.year,
@@ -27,14 +63,20 @@ class _CalendarDateWheelState extends State<CalendarDateWheel> {
   ).difference(DateTime.utc(2000)).inDays;
   late final controller = PageController(
     initialPage: index(widget.selected),
-    viewportFraction: .2,
+    viewportFraction: 1 / widget.count,
+    keepPage: false,
   );
   @override
-  void didUpdateWidget(CalendarDateWheel oldWidget) {
+  void didUpdateWidget(_DatePages oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (DateUtils.isSameDay(widget.selected, oldWidget.selected)) return;
     if (controller.hasClients &&
-        (controller.page ?? 0).round() != index(widget.selected)) {
-      controller.jumpToPage(index(widget.selected));
+        controller.page?.round() != index(widget.selected)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && controller.hasClients) {
+          controller.jumpToPage(index(widget.selected));
+        }
+      });
     }
   }
 
@@ -49,12 +91,12 @@ class _CalendarDateWheelState extends State<CalendarDateWheel> {
     final colors = Theme.of(context).colorScheme;
     final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
     return SizedBox(
-      height: 70 * scale.clamp(1, 1.8),
+      height: 16 + 48 * scale,
       child: Stack(
         children: [
           Align(
             child: FractionallySizedBox(
-              widthFactor: .2,
+              widthFactor: 1 / widget.count,
               heightFactor: 1,
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -126,106 +168,47 @@ class _CalendarDateWheelState extends State<CalendarDateWheel> {
   }
 }
 
-class CalendarTileContent extends StatefulWidget {
-  const CalendarTileContent({super.key, required this.onOpen});
-  final ValueChanged<DateTime> onOpen;
-  @override
-  State<CalendarTileContent> createState() => _CalendarTileContentState();
-}
+class CalendarTileContent extends StatelessWidget {
+  const CalendarTileContent({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+  final DateTime selected;
+  final ValueChanged<DateTime> onChanged;
 
-class _CalendarTileContentState extends State<CalendarTileContent> {
-  DateTime selected = dayOnly(DateTime.now());
   @override
   Widget build(BuildContext context) {
     final events = DemoData.calendarEvents
         .where((e) => e.includes(selected))
         .toList();
+    final text = Theme.of(context).textTheme;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${selected.month}月${selected.day}日',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-            ),
-            Text(
-              '${events.length} 项',
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        CalendarDateWheel(
-          selected: selected,
-          onChanged: (day) => setState(() => selected = day),
-        ),
-        const SizedBox(height: 12),
-        Expanded(
-          child: InkWell(
-            onTap: () => widget.onOpen(selected),
-            child: SizedBox(
-              width: double.infinity,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (events.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: Text(
-                          '${DateUtils.isSameDay(selected, DateTime.now()) ? '今天' : '${selected.month}月${selected.day}日'}暂无校历事项',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                    for (final event in events.take(2))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 3,
-                              height: 28,
-                              margin: const EdgeInsets.only(right: 7),
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    event.title,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge,
-                                  ),
-                                  Text(
-                                    event.category,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelSmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (events.length > 2) Text('还有 ${events.length - 2} 项'),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
         Text(
-          '演示校历',
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          UiStrings.of(context)!
+              .dateEventCount(shortDateLabel(selected), events.length),
+          style: text.labelMedium,
         ),
+        const SizedBox(height: 8),
+        CalendarDateWheel(selected: selected, onChanged: onChanged),
+        const SizedBox(height: 12),
+        if (events.isEmpty)
+          Text(
+            UiStrings.of(context)!.noAcademicEventsOnThisDay,
+            style: text.bodySmall,
+          )
+        else ...[
+          for (final event in events.take(2))
+            Text(event.title, style: text.titleSmall),
+          if (events.length > 2)
+            Text(
+              UiStrings.of(context)!
+                  .moreEventOtherMoreEvents(events.length - 2),
+              style: text.bodySmall,
+            ),
+        ],
       ],
     );
   }
@@ -240,6 +223,26 @@ class CalendarPage extends StatefulWidget {
 
 class _CalendarPageState extends State<CalendarPage> {
   late DateTime selected = dayOnly(widget.initialDate ?? DateTime.now());
+  final scroll = ScrollController();
+  @override
+  void dispose() {
+    scroll.dispose();
+    super.dispose();
+  }
+
+  void _openEvent(CampusCalendarEvent event) {
+    setState(() => selected = event.start);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      scroll.jumpTo(0);
+    } else {
+      scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final events = [...DemoData.calendarEvents]
@@ -249,17 +252,18 @@ class _CalendarPageState extends State<CalendarPage> {
         .map((e) => DateTime(e.start.year, e.start.month))
         .toSet();
     return DetailScaffold(
-      title: '校历',
+      title: UiStrings.of(context)!.academicCalendar,
       feature: 'schoolCalendar',
       child: ListView(
-        padding: const EdgeInsets.all(18),
+        controller: scroll,
+        padding: const EdgeInsets.all(16),
         children: [
           Text(
             DemoData.schoolName,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 4),
-          const Text('查看本学期重要安排 · 演示校历'),
+          Text(UiStrings.of(context)!.viewTermEventsDemoCalendar),
           const SizedBox(height: 20),
           Row(
             children: [
@@ -270,14 +274,14 @@ class _CalendarPageState extends State<CalendarPage> {
                 ),
               ),
               IconButton(
-                tooltip: '选择校历日期',
+                tooltip: UiStrings.of(context)!.chooseACalendarDate,
                 icon: const Icon(Icons.calendar_month_rounded),
                 onPressed: () async {
                   final day = await showDatePicker(
                     context: context,
                     initialDate: selected,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2100),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2099, 12, 31),
                   );
                   if (mounted && day != null) setState(() => selected = day);
                 },
@@ -285,7 +289,7 @@ class _CalendarPageState extends State<CalendarPage> {
               TextButton(
                 onPressed: () =>
                     setState(() => selected = dayOnly(DateTime.now())),
-                child: const Text('今天'),
+                child: Text(UiStrings.of(context)!.today2),
               ),
             ],
           ),
@@ -302,12 +306,13 @@ class _CalendarPageState extends State<CalendarPage> {
                 children: [
                   Text(
                     DateUtils.isSameDay(selected, DateTime.now())
-                        ? 'Today'
-                        : '当日事项',
+                        ? UiStrings.of(context)!.today2
+                        : UiStrings.of(context)!.eventsOnThisDay,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
-                  if (dayEvents.isEmpty) const Text('当天暂无校历事项'),
+                  if (dayEvents.isEmpty)
+                    Text(UiStrings.of(context)!.noAcademicEventsOnThisDay),
                   for (final event in dayEvents)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -321,7 +326,7 @@ class _CalendarPageState extends State<CalendarPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 24, 4, 8),
               child: Text(
-                '${month.year}年 ${month.month}月',
+                monthLabel(month),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -331,18 +336,25 @@ class _CalendarPageState extends State<CalendarPage> {
               Card(
                 child: ListTile(
                   leading: SizedBox(
-                    width: 42,
+                    width:
+                        42 *
+                        (MediaQuery.textScalerOf(context).scale(24) / 24).clamp(
+                          1,
+                          1.5,
+                        ),
                     child: Text(
                       '${event.start.day}',
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall,
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                   title: Text(event.title),
                   subtitle: Text(
-                    '${event.start.month}/${event.start.day} — ${event.end.month}/${event.end.day} · ${event.category}',
+                    DateUtils.isSameDay(event.start, event.end)
+                        ? '${shortDateLabel(event.start)} · ${event.category}'
+                        : '${shortDateLabel(event.start)} — ${shortDateLabel(event.end)} · ${event.category}',
                   ),
-                  onTap: () => setState(() => selected = event.start),
+                  onTap: () => _openEvent(event),
                 ),
               ),
           ],

@@ -10,8 +10,8 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-enum class CalendarKind(val title: String) { COURSES("课表"), SCHOOL("校历") }
-enum class CalendarMode(val title: String) { LIST("列表"), DAY("日"), WEEK("周总览"), MONTH("月") }
+enum class CalendarKind { COURSES, SCHOOL }
+enum class CalendarMode { LIST, DAY, WEEK, MONTH }
 
 data class CalendarEntry(
     val id: String,
@@ -22,6 +22,7 @@ data class CalendarEntry(
     val location: String? = null,
     val notes: String? = null,
     val rule: String? = null,
+    val usesDefaultTitle: Boolean = false,
 ) {
     fun occursOn(day: LocalDate): Boolean {
         val beginning = day.atStartOfDay(start.zone).toInstant()
@@ -132,6 +133,7 @@ object IcsCalendar {
             location = values["LOCATION"]?.second?.let { clean(unescape(it)) }?.ifEmpty { null },
             notes = cleanNotes(values["DESCRIPTION"]?.second?.let(::unescape)),
             rule = values["RRULE"]?.second,
+            usesDefaultTitle = values["SUMMARY"] == null,
         )
     }
 

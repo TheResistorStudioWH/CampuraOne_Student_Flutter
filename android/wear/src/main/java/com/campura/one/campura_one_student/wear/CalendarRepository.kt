@@ -163,11 +163,11 @@ internal class CalendarApi(
     }
 }
 
-internal sealed class CalendarFailure(message: String) : Exception(message) {
-    data object Authentication : CalendarFailure("暂时无法获取账户信息，请重试")
-    data object Unavailable : CalendarFailure("暂时无法获取安排，请稍后重试")
-    data object InvalidData : CalendarFailure("无法读取返回的日程，请重试")
-    data object Configuration : CalendarFailure("手表尚未配置学校服务器和专用账号，请联系学校信息中心。")
+internal sealed class CalendarFailure(val messageRes: Int) : Exception() {
+    data object Authentication : CalendarFailure(R.string.account_unavailable)
+    data object Unavailable : CalendarFailure(R.string.calendar_unavailable)
+    data object InvalidData : CalendarFailure(R.string.calendar_invalid)
+    data object Configuration : CalendarFailure(R.string.watch_not_configured)
 }
 
 internal data class CachedCalendar(val content: String, val fetchedAt: Instant)
@@ -202,7 +202,7 @@ internal class CalendarCache(
 internal data class CalendarState(
     val entries: List<CalendarEntry> = emptyList(),
     val loading: Boolean = false,
-    val error: String? = null,
+    val error: Int? = null,
     val updatedAt: Instant? = null,
 )
 
@@ -266,7 +266,7 @@ internal class CalendarStore(context: Context, configuration: WatchConfiguration
             update(kind, CalendarState(entries, updatedAt = now))
             withContext(Dispatchers.IO) { runCatching { cache.write(kind, content, now) } }
         } catch (error: Exception) {
-            val message = (error as? CalendarFailure)?.message ?: "暂时无法连接，请稍后重试"
+            val message = (error as? CalendarFailure)?.messageRes ?: R.string.connection_failed
             update(kind, state(kind).copy(loading = false, error = message))
         }
     }
